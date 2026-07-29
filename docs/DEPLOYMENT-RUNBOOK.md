@@ -571,7 +571,7 @@ That's the whole value proposition: push a fix to `main`, wait an hour, and ever
 
 ## Appendix B: Key open follow-ups
 
-- [ ] **DietPi migration**: see [`DIETPI-MIGRATION.md`](./DIETPI-MIGRATION.md)
+- [ ] **DietPi migration**: see `~/dev/_vault/personal/bilal/DIETPI-MIGRATION.md`
 - [ ] **Iqamah audio**: add iqamah audio files so users can pick an iqamah sound
 - [ ] **In-container WiFi management**: wire NetworkManager dbus + nmcli into the web container so the WiFi tab works without SSH
 - [ ] **Street-number geocoding**: merge the `feat/geocode-street-fallback` PR after testing
