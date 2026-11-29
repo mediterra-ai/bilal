@@ -46,6 +46,7 @@ from geolocation import detect_location, geocode_address  # noqa: E402
 from adhan_scheduler import compute_prayer_times, compute_iqamah_times, validate_audio_files  # noqa: E402
 import playback_log  # noqa: E402
 import diskspace  # noqa: E402
+import bluetooth_output  # noqa: E402
 
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY", os.urandom(32).hex())
@@ -615,6 +616,60 @@ def api_geocode():
             )
         }), 404
     return jsonify(loc)
+
+
+@app.route("/api/bluetooth", methods=["GET", "POST"])
+@login_required
+def api_bluetooth():
+    config = load_config()
+    selected = config.get("bluetooth_speaker") or {}
+    if request.method == "GET":
+        return jsonify(available=bluetooth_output.available(), speaker=selected)
+    if request.headers.get("X-Bilal-Request") != "1" or not request.is_json:
+        return jsonify(error="Invalid Bluetooth request."), 400
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify(error="Invalid Bluetooth request."), 400
+    try:
+        match data.get("action"):
+            case "scan":
+                return jsonify(devices=bluetooth_output.request("scan"))
+            case "pair":
+                address = data.get("address")
+                if not isinstance(address, str) or not bluetooth_output.ADDRESS.fullmatch(address):
+                    return jsonify(error="Select a Bluetooth speaker."), 400
+                address = address.upper()
+                bluetooth_output.request("pair", address=address)
+                current = load_config()
+                previous = current.get("bluetooth_speaker") or {}
+                selected = {
+                    "address": address,
+                    "name": str(data.get("name", ""))[:100].strip() or address,
+                    "enabled": previous.get("address") == address and previous.get("enabled", False),
+                }
+                current["bluetooth_speaker"] = selected
+                save_config(current)
+            case "enable":
+                if not selected.get("address") or not isinstance(data.get("enabled"), bool):
+                    return jsonify(error="Connect a Bluetooth speaker first."), 400
+                selected["enabled"] = data["enabled"]
+                config["bluetooth_speaker"] = selected
+                save_config(config)
+            case "test":
+                if not selected.get("address"):
+                    return jsonify(error="Connect a Bluetooth speaker first."), 400
+                filename = (config.get("adhan_audio_files") or {}).get("Dhuhr")
+                if not filename:
+                    return jsonify(error="Select a Dhuhr recording first."), 400
+                bluetooth_output.request(
+                    "play", address=selected["address"], filename=filename,
+                    volume=config.get("volume", 0.5),
+                )
+            case _:
+                return jsonify(error="Unknown Bluetooth action."), 400
+    except bluetooth_output.BluetoothError as exc:
+        return jsonify(error=str(exc)), 503
+    return jsonify(speaker=selected)
 
 
 @app.route("/api/discover-speakers", methods=["POST"])

@@ -796,6 +796,17 @@
       {% else %}
       <div class="note">{{ icon('info', 16) }}<span>No speakers discovered yet. Click <strong>Discover speakers</strong> to scan your network for Google Nest / Cast devices.</span></div>
       {% endif %}
+      <section class="panel" id="bluetooth-speakers" hidden>
+        <div class="panel-h">Bluetooth speaker</div>
+        <p class="pane-sub" id="bluetooth-selection"></p>
+        <p class="pane-sub">Put the speaker in pairing mode before scanning.</p>
+        <button class="btn ghost" type="button" id="bluetooth-scan">Scan</button>
+        <select id="bluetooth-devices" aria-label="Nearby Bluetooth devices" hidden></select>
+        <button class="btn ghost" type="button" id="bluetooth-pair" disabled>Pair &amp; connect</button>
+        <button class="btn ghost" type="button" id="bluetooth-test" disabled>Test</button>
+        <button class="btn ghost" type="button" id="bluetooth-enable" disabled>Enable scheduled playback</button>
+        <p class="pane-sub" id="bluetooth-status" role="status"></p>
+      </section>
     </div>
 
     <!-- ============================ SETTINGS ============================ -->
@@ -1385,6 +1396,81 @@
         'Free up space soon — a full disk takes this unit offline even while the adhan still plays.';
       $('#disk-warning').classList.remove('hidden');
     }).catch(function () {});
+
+    const bluetoothPanel = $('#bluetooth-speakers');
+    if (bluetoothPanel) {
+      const scanButton = $('#bluetooth-scan');
+      const pairButton = $('#bluetooth-pair');
+      const testButton = $('#bluetooth-test');
+      const enableButton = $('#bluetooth-enable');
+      const bluetoothDevices = $('#bluetooth-devices');
+      const bluetoothStatus = $('#bluetooth-status');
+      let speaker = {};
+      let devices = {};
+      let busy = false;
+
+      function renderBluetooth() {
+        $('#bluetooth-selection').textContent = speaker.name || 'No speaker connected.';
+        scanButton.disabled = busy;
+        pairButton.disabled = busy || !bluetoothDevices.value;
+        testButton.disabled = busy || !speaker.address;
+        enableButton.disabled = busy || !speaker.address;
+        enableButton.textContent = speaker.enabled ? 'Disable scheduled playback' : 'Enable scheduled playback';
+      }
+
+      async function bluetoothAction(action, parameters = {}) {
+        busy = true;
+        bluetoothStatus.textContent = {
+          scan: 'Scanning nearby devices…',
+          pair: 'Connecting to the speaker…',
+          test: 'Starting test audio…',
+          enable: 'Saving…'
+        }[action];
+        renderBluetooth();
+        try {
+          const response = await fetch('/api/bluetooth', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', 'X-Bilal-Request': '1'},
+            body: JSON.stringify({action, ...parameters})
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error || 'Bluetooth request failed.');
+          if (action === 'scan') {
+            bluetoothDevices.replaceChildren();
+            devices = Object.fromEntries(result.devices.map(device => [device.address, device]));
+            for (const device of result.devices) {
+              bluetoothDevices.add(new Option(device.name, device.address));
+            }
+            bluetoothDevices.hidden = !result.devices.length;
+            bluetoothStatus.textContent = result.devices.length ? 'Select your speaker.' : 'No Bluetooth devices found.';
+          } else {
+            speaker = result.speaker || {};
+            bluetoothStatus.textContent = {
+              pair: 'Speaker connected.', test: 'Test audio sent.', enable: 'Saved.'
+            }[action];
+          }
+        } catch (error) {
+          bluetoothStatus.textContent = error.message;
+        } finally {
+          busy = false;
+          renderBluetooth();
+        }
+      }
+
+      scanButton.addEventListener('click', () => bluetoothAction('scan'));
+      pairButton.addEventListener('click', () => {
+        const device = devices[bluetoothDevices.value];
+        if (device) bluetoothAction('pair', device);
+      });
+      testButton.addEventListener('click', () => bluetoothAction('test'));
+      enableButton.addEventListener('click', () => bluetoothAction('enable', {enabled: !speaker.enabled}));
+      fetch('/api/bluetooth').then(r => r.ok ? r.json() : null).then(result => {
+        if (!result || !result.available) return;
+        speaker = result.speaker || {};
+        bluetoothPanel.hidden = false;
+        renderBluetooth();
+      }).catch(() => {});
+    }
 
     /* ---------- init ---------- */
     applyTheme();

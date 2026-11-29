@@ -6,6 +6,7 @@ import logging
 import os
 import socket
 import threading
+from concurrent.futures import ThreadPoolExecutor
 import time
 
 from zoneinfo import ZoneInfo
@@ -17,6 +18,7 @@ from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.triggers.cron import CronTrigger
 import pytz
 
+import bluetooth_output
 import heartbeat
 import playback_log
 from config import (
@@ -524,6 +526,33 @@ def _play_on_speakers(
         disconnect_all(devices)
 
 
+def _play_bluetooth(speaker, audio_file, volume, prayer_name, event_type):
+    started = time.monotonic()
+    error = None
+    try:
+        bluetooth_output.request(
+            "play", address=speaker["address"], filename=audio_file, volume=volume,
+        )
+        heartbeat.ping_success()
+    except bluetooth_output.BluetoothError as exc:
+        error = str(exc)
+        logger.warning("Bluetooth playback failed: %s", error)
+    playback_log.record(
+        event=event_type, prayer=prayer_name, speaker=speaker["name"],
+        ok=error is None, elapsed_seconds=time.monotonic() - started, error=error,
+    )
+
+
+def _play_cast(audio_file, config, event_label, prayer_name, event_type):
+    local_ip = _get_local_ip()
+    if local_ip is None:
+        return
+    web_port = os.getenv("WEB_PORT", "5000")
+    media_url = f"http://{local_ip}:{web_port}/audio/{audio_file}"
+    logger.info("%s – playing %s", event_label, media_url)
+    _play_on_speakers(media_url, config, event_label, prayer_name=prayer_name, event_type=event_type)
+
+
 def _do_trigger(
     prayer_name: str,
     *,
@@ -555,15 +584,17 @@ def _do_trigger(
             logger.warning("Audio file missing for %s: %s", event_label, audio_file)
             return
 
-        local_ip = _get_local_ip()
-        if local_ip is None:
-            return
-
-        web_port = os.getenv("WEB_PORT", "5000")
-        media_url = f"http://{local_ip}:{web_port}/audio/{audio_file}"
-
-        logger.info("%s – playing %s", event_label, media_url)
-        _play_on_speakers(media_url, config, event_label, prayer_name=prayer_name, event_type=event_type)
+        speaker = config.get("bluetooth_speaker") or {}
+        if speaker.get("enabled") and speaker.get("address"):
+            with ThreadPoolExecutor(max_workers=1) as executor:
+                bluetooth = executor.submit(
+                    _play_bluetooth, speaker, audio_file, config.get("volume", 0.5),
+                    prayer_name, event_type,
+                )
+                _play_cast(audio_file, config, event_label, prayer_name, event_type)
+                bluetooth.result()
+        else:
+            _play_cast(audio_file, config, event_label, prayer_name, event_type)
 
 
 def trigger_adhan(prayer_name: str) -> None:
@@ -745,6 +776,7 @@ class AdhanSchedulerService:
                 return
             try:
                 logger.info("Config change detected, rescheduling prayers")
+                checked_at = time.time()
                 config = load_config()
                 new_tz, new_tz_name = self._resolve_tz(config)
                 if new_tz_name != self._scheduler_tz_name:
@@ -752,13 +784,11 @@ class AdhanSchedulerService:
                         "Timezone changed: %s -> %s, updating scheduler",
                         self._scheduler_tz_name, new_tz_name,
                     )
-                    # Update default tz for newly-added jobs and re-pin the
-                    # recurring crons so they fire at local-midnight again.
-                    self.scheduler.configure(timezone=new_tz)
+                    # Date jobs and cron triggers carry their own timezone.
                     self._install_recurring_jobs(new_tz)
                     self._scheduler_tz_name = new_tz_name
                 self.schedule_today()
-                self._last_config_check = time.time()
+                self._last_config_check = checked_at
             finally:
                 _trigger_lock.release()
         except Exception as exc:
