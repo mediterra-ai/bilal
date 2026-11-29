@@ -232,6 +232,29 @@ class TestSchedulerTimezone:
             assert tz is not None, "CronTrigger created without explicit timezone"
             assert getattr(tz, "zone", None) == "America/Chicago"
 
+    def test_timezone_change_reschedules_without_reconfiguring_running_scheduler(
+        self, tmp_path, monkeypatch,
+    ):
+
+        service, schedulers, cron_calls = self._bootstrap_scheduler(
+            tmp_path, monkeypatch, tz_name="America/Chicago",
+        )
+        scheduler = schedulers[0]
+        scheduler.configure.side_effect = RuntimeError("Scheduler is already running")
+        config = cfg.load_config()
+        config["timezone"] = "America/New_York"
+        cfg.save_config(config)
+        import adhan_scheduler
+
+        monkeypatch.setattr(adhan_scheduler, "config_changed_since", lambda _: True)
+        service._check_config_change()
+
+        scheduler.configure.assert_not_called()
+        assert service._scheduler_tz_name == "America/New_York"
+        assert [call["timezone"].zone for call in cron_calls[-2:]] == [
+            "America/New_York", "America/New_York",
+        ]
+
     def test_invalid_timezone_falls_back_to_utc(self, tmp_path, monkeypatch):
         # setup_complete=False so schedule_today() returns before
         # compute_prayer_times trips over the bad tz string — we're only

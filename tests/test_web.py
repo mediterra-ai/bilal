@@ -717,3 +717,36 @@ class TestStatus:
         assert data["disk_free_pct"] is None
         assert data["disk_free_bytes"] is None
 
+
+
+class TestBluetoothSpeaker:
+    @staticmethod
+    def post(client, **body):
+        return client.post("/api/bluetooth", json=body, headers={"X-Bilal-Request": "1"})
+
+    def test_pair_requires_dashboard_request(self, logged_in_client, monkeypatch):
+        import bluetooth_output
+
+        bridge = MagicMock()
+        monkeypatch.setattr(bluetooth_output, "request", bridge)
+        response = logged_in_client.post(
+            "/api/bluetooth", json={"action": "pair", "address": "00:11:22:33:44:55"},
+        )
+
+        assert response.status_code == 400
+        bridge.assert_not_called()
+
+    def test_pair_test_and_enable(self, logged_in_client, monkeypatch):
+        import bluetooth_output
+
+        bridge = MagicMock()
+        monkeypatch.setattr(bluetooth_output, "request", bridge)
+        address = "00:11:22:33:44:55"
+        response = self.post(logged_in_client, action="pair", address=address, name="Speaker")
+
+        assert response.get_json()["speaker"]["enabled"] is False
+        bridge.assert_called_once_with("pair", address=address)
+        assert self.post(logged_in_client, action="test").status_code == 200
+        assert bridge.call_args.args == ("play",)
+        response = self.post(logged_in_client, action="enable", enabled=True)
+        assert response.get_json()["speaker"]["enabled"] is True

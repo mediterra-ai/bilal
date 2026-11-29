@@ -52,3 +52,7 @@ SESSION-NOTES.md
 
 # Design handoff bundle — kept local, never leaves this machine
 web/design_handoff_bilal_redesign/
+
+# Local Bluetooth service wiring
+/docker-compose.override.yml
+/.bilal-bluetooth/

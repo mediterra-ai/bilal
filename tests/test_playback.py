@@ -294,3 +294,26 @@ class TestPlayOnSpeakersReleasesConnections:
         # Should swallow the error (logged) AND still disconnect in the finally.
         sch._play_on_speakers("http://x/a.mp3", self._config(), "Test", "Dhuhr")
         dev.disconnect.assert_called_once()
+
+
+def test_scheduled_bluetooth_can_play_without_a_lan_route(monkeypatch, tmp_path):
+    import adhan_scheduler as scheduler
+
+    path = tmp_path / "adhan.mp3"
+    path.touch()
+    speaker = {"name": "Bluetooth speaker", "address": "00:11:22:33:44:55", "enabled": True}
+    config = {"bluetooth_speaker": speaker, "volume": 0.3}
+    bridge = MagicMock()
+    record = MagicMock()
+    monkeypatch.setattr(scheduler, "AUDIO_DIR", tmp_path)
+    monkeypatch.setattr(scheduler, "load_config", lambda: config)
+    monkeypatch.setattr(scheduler, "_resolve_audio_file", lambda *_: path.name)
+    monkeypatch.setattr(scheduler, "_get_local_ip", lambda: None)
+    monkeypatch.setattr(scheduler.bluetooth_output, "request", bridge)
+    monkeypatch.setattr(scheduler.playback_log, "record", record)
+    monkeypatch.setattr(scheduler.heartbeat, "ping_success", MagicMock())
+
+    scheduler.trigger_adhan("Fajr")
+
+    bridge.assert_called_once_with("play", address=speaker["address"], filename=path.name, volume=0.3)
+    assert record.call_args.kwargs["ok"] is True

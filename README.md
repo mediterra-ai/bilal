@@ -16,6 +16,15 @@ Bilal runs on a Raspberry Pi and plays the call to prayer on Google Nest and Goo
 - **Auto-updates** via Watchtower pulling from GitHub Container Registry (GHCR)
 - **Security hardened** – non-root containers, SSH lockdown, UFW firewall
 
+## Bluetooth speaker
+
+On a Raspberry Pi OS Trixie installation, run `./scripts/enable-bluetooth.sh`
+from the Bilal installation account. Open the dashboard's Speakers tab, put
+an existing Classic Bluetooth speaker in pairing mode, and choose **Scan**.
+Select the speaker, choose **Pair & connect**, and use **Test** to check audio.
+Enable scheduled playback after confirming the test. Bilal stores one
+Bluetooth speaker and reconnects to it when an adhan is due.
+
 ## Architecture
 
 ```
