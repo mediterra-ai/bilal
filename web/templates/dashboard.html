@@ -1,0 +1,1397 @@
+{#- ============================================================
+    Bilâl — Home Adhan System dashboard (redesign)
+    Two palettes (Sakina / Layl) × light + dark, persisted to
+    localStorage['bilal-prefs-v1']. Server-rendered Jinja; all
+    controls wire to the existing /api/* endpoints unchanged.
+    ============================================================ -#}
+{%- set ICON_PATHS = {
+  'sun': '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.4M12 19v2.4M4.7 4.7l1.7 1.7M17.6 17.6l1.7 1.7M2.6 12H5M19 12h2.4M4.7 19.3l1.7-1.7M17.6 6.4l1.7-1.7"/>',
+  'moon': '<path d="M20.5 14.2A8.2 8.2 0 0 1 9.8 3.5a8.2 8.2 0 1 0 10.7 10.7Z"/>',
+  'moonStars': '<path d="M19 13.4A7 7 0 0 1 10.6 5a7 7 0 1 0 8.4 8.4Z"/><path d="M16.6 3.2l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6.6-1.7Z"/>',
+  'cloudSun': '<circle cx="8.4" cy="8.2" r="2.8"/><path d="M8.4 2.6v1.4M3.5 8.2h1.3M4.7 4.5l1 1M12.1 4.5l-1 1M2.7 12.3l1-1"/><path d="M9 20h7.4a3 3 0 0 0 .3-5.98A4 4 0 0 0 9.3 13 3.2 3.2 0 0 0 9 20Z"/>',
+  'cloudMoon': '<path d="M7 20h8.4a3 3 0 0 0 .3-5.98A4.2 4.2 0 0 0 7.4 13 3.2 3.2 0 0 0 7 20Z"/><path d="M17.4 3.4a3 3 0 1 0 3 4.7 3.6 3.6 0 0 1-3-4.7Z"/>',
+  'sunrise': '<path d="M3 18.5h18"/><path d="M12 3.5v3.2M6 9 4.7 7.7M18 9l1.3-1.3M3.3 13.8H4.8M19.2 13.8h1.5"/><path d="M7.8 14a4.2 4.2 0 0 1 8.4 0"/>',
+  'sunset': '<path d="M3 18.5h18"/><path d="M7.8 14a4.2 4.2 0 0 1 8.4 0"/><path d="M12 6.7V3.5M6 9 4.7 7.7M18 9l1.3-1.3"/><path d="M9.4 4.6 12 7.1l2.6-2.5"/>',
+  'clock': '<circle cx="12" cy="12" r="8.4"/><path d="M12 7.6V12l3 1.9"/>',
+  'calendar': '<rect x="3.6" y="5" width="16.8" height="15.4" rx="2.4"/><path d="M3.6 9.4h16.8M8 3.4v3.1M16 3.4v3.1"/><path d="M9 14.6l2 2 4-4"/>',
+  'broadcast': '<circle cx="12" cy="12" r="2.1"/><path d="M8.7 8.7a4.7 4.7 0 0 0 0 6.6M15.3 8.7a4.7 4.7 0 0 1 0 6.6M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4"/>',
+  'sliders': '<path d="M4 8h9M4 16h5"/><circle cx="16.5" cy="8" r="2.6"/><circle cx="12.5" cy="16" r="2.6"/>',
+  'home': '<path d="M3.6 11.3 12 4l8.4 7.3"/><path d="M5.6 9.8V19a1 1 0 0 0 1 1h3.1v-5.1h4.6V20h3.1a1 1 0 0 0 1-1V9.8"/>',
+  'monitor': '<rect x="3" y="4" width="18" height="12.4" rx="2"/><path d="M8.6 20h6.8M12 16.4V20"/>',
+  'phone': '<rect x="6.6" y="2.8" width="10.8" height="18.4" rx="2.6"/><path d="M10.6 18.4h2.8"/>',
+  'speaker': '<rect x="6" y="3.4" width="12" height="17.2" rx="2.5"/><circle cx="12" cy="14.4" r="3.1"/><circle cx="12" cy="7.4" r="1"/>',
+  'mapPin': '<path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/>',
+  'wifi': '<path d="M2.6 9.2a14 14 0 0 1 18.8 0M5.8 12.6a9.4 9.4 0 0 1 12.4 0M9.2 16a4.4 4.4 0 0 1 5.6 0"/><circle cx="12" cy="19.1" r="1"/>',
+  'signOut': '<path d="M14 7.6V5.5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2.1"/><path d="M9.5 12h10.5m0 0-3-3m3 3-3 3"/>',
+  'caretDown': '<path d="M6 9.5l6 6 6-6"/>',
+  'muezzin': '<circle cx="9" cy="6" r="2.6"/><path d="M4.8 20v-2.6a4.2 4.2 0 0 1 8.4 0V20"/><path d="M11.5 7.7c1.4.1 2.4 1 2.7 2.2"/><path d="M14.9 6.4a6 6 0 0 1 0 8M17.9 4.8a9.5 9.5 0 0 1 0 11.2"/>',
+  'minaretWaves': '<path d="M9 2.6c1.1.7 1.7 1.7 1.7 2.8H7.3C7.3 4.3 7.9 3.3 9 2.6Z"/><path d="M7.7 5.8h2.6v10.8H7.7z"/><path d="M7.1 9.4h3.8"/><path d="M7 16.6h3.4l.6 3.6H6.4z"/><path d="M13.9 8.6a5.5 5.5 0 0 1 0 6.8M16.5 6.8a8.8 8.8 0 0 1 0 10.4"/>',
+  'trash': '<path d="M4 7h16"/><path d="M9.5 7V5.2a1.8 1.8 0 0 1 1.8-1.8h1.4a1.8 1.8 0 0 1 1.8 1.8V7"/><path d="M6.5 7l1 12a2 2 0 0 0 2 1.9h5a2 2 0 0 0 2-1.9l1-12"/>',
+  'check': '<path d="M5 12.5l4.3 4.3L19 7.4"/>',
+  'warning': '<path d="M10.3 4 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 4a2 2 0 0 0-3.4 0Z"/><path d="M12 9.4v4.2"/><path d="M12 17.3h0"/>',
+  'info': '<circle cx="12" cy="12" r="9.2"/><path d="M12 11.2v5"/><path d="M12 7.9h0"/>',
+  'crosshair': '<circle cx="12" cy="12" r="8.4"/><path d="M12 1.8v4M12 18.2v4M1.8 12h4M18.2 12h4"/>',
+  'fileText': '<path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5Z"/><path d="M14 3.5V8.5h5M8.5 13h7M8.5 16.5h7"/>',
+  'hardDrives': '<rect x="3" y="5" width="18" height="6" rx="1.6"/><rect x="3" y="13" width="18" height="6" rx="1.6"/><path d="M7 8h0M7 16h0"/><path d="M16.5 8h-2.5M16.5 16h-2.5"/>'
+} -%}
+{%- macro icon(name, size=18, cls='') -%}
+<svg class="{{ cls }}" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0">{{ ICON_PATHS.get(name, '')|safe }}</svg>
+{%- endmacro -%}
+{%- set TABS = [('today','Today','home'),('schedule','Schedule','calendar'),('call','The Call','muezzin'),('speakers','Speakers','minaretWaves'),('settings','Settings','sliders')] -%}
+{%- set PMETA = {'Fajr':('فجر','cloudMoon'),'Dhuhr':('ظهر','sun'),'Asr':('عصر','cloudSun'),'Maghrib':('مغرب','sunset'),'Isha':('عشاء','moonStars')} -%}
+{%- set DAYS = [('M',0),('T',1),('W',2),('T',3),('F',4),('S',5),('S',6)] -%}
+{%- set has_location = config.latitude is not none -%}
+{%- set enabled_count = config.speakers.values()|selectattr('enabled')|list|length -%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bilâl – Dashboard</title>
+  {#- theme-color tints the browser/PWA chrome; updated live from the active palette's --bg so the area around a home-screen app matches light/dark -#}
+  <meta name="theme-color" content="#f3eee3">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Bilâl">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='minaret-100.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='minaret-100.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Newsreader:wght@400;500;600&family=Outfit:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ===== reset / base ===== */
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
+    .hidden { display: none !important; }
+    .font-brand { font-family: 'Aref Ruqaa', serif; letter-spacing: .01em; }
+
+    /* ============================================================
+       BASE STRUCTURE — every theme inherits this skeleton.
+       ============================================================ */
+    .bil {
+      --gap: 18px; --radius: 18px;
+      position: relative; width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      font-family: var(--font-body, system-ui, sans-serif);
+      color: var(--ink); background: var(--bg); overflow: hidden;
+    }
+    .bil * { font-family: inherit; }
+    .bil svg { display: block; }
+    .bil .cmuted { color: var(--muted); }
+
+    .bil .topbar { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px; flex-shrink: 0; position: relative; z-index: 2; }
+    .bil .brand { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1 1 auto; overflow: hidden; }
+    .bil .brand img { width: 38px; height: 38px; flex-shrink: 0; }
+    .bil .brand .wm { display: flex; flex-direction: column; line-height: 1; min-width: 0; overflow: hidden; }
+    .bil .brand .name { font-family: 'Aref Ruqaa', serif; font-size: 30px; line-height: .9; color: var(--brand); font-weight: 700; }
+    .bil .brand .loc { font-size: 11.5px; color: var(--muted); margin-top: 5px; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .bil .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; margin-left: 12px; }
+    .bil .iconbtn { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; cursor: pointer; background: var(--chip); color: var(--muted); border: 1px solid var(--hair); font-size: 16px; transition: background .15s, color .15s; }
+    .bil .iconbtn:hover { color: var(--brand); }
+    /* mode-toggle: moon in light, sun in dark */
+    .bil .i-dark { display: none; }
+    .bil.dark .i-light { display: none; }
+    .bil.dark .i-dark { display: block; }
+    /* System mode shows a monitor on desktop, a phone on mobile */
+    .bil .i-sys-mobile { display: none; }
+    .bil.is-mobile .i-sys-desktop { display: none; }
+    .bil.is-mobile .i-sys-mobile { display: block; }
+
+    .bil .tabs { display: flex; align-items: center; gap: 4px; padding: 0 24px; flex-shrink: 0; position: relative; z-index: 2; border-bottom: 1px solid var(--hair); }
+    .bil .tab { display: inline-flex; align-items: center; gap: 7px; padding: 11px 15px; font-size: 13.5px; font-weight: 500; color: var(--muted); cursor: pointer; border-radius: 11px 11px 0 0; white-space: nowrap; position: relative; transition: color .15s; }
+    .bil .tab:hover { color: var(--ink); }
+    .bil .tab.active { color: var(--brand); }
+    .bil .tab.active::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2.5px; border-radius: 3px; background: var(--brand); }
+
+    .bil .content { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 24px 24px; display: flex; flex-direction: column; gap: var(--gap); position: relative; z-index: 1; scrollbar-width: thin; scrollbar-color: var(--hair) transparent; }
+    .bil .content::-webkit-scrollbar { width: 9px; }
+    .bil .content::-webkit-scrollbar-thumb { background: var(--hair); border-radius: 9px; border: 2px solid transparent; background-clip: padding-box; }
+    .bil .content > * { flex-shrink: 0; }
+
+    .bil .hero { position: relative; overflow: hidden; border-radius: var(--radius); padding: 26px 28px; background: var(--hero-bg); border: 1px solid var(--hero-hair); display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .bil .hero-left { display: flex; align-items: center; gap: 20px; min-width: 0; }
+    .bil .hero-glyph { width: 58px; height: 58px; border-radius: 16px; flex-shrink: 0; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand); }
+    .bil .hero-kicker { font-size: 11px; text-transform: uppercase; letter-spacing: .16em; color: var(--muted); margin-bottom: 6px; }
+    .bil .hero-name { font-size: 30px; font-weight: 700; line-height: 1; color: var(--hero-ink); font-family: 'Aref Ruqaa', serif; letter-spacing: .015em; }
+    .bil .hero-sub { font-size: 12.5px; color: var(--muted); margin-top: 7px; }
+    .bil:not(.is-mobile) .hero-sub { white-space: nowrap; }
+    .bil .hero-right { text-align: right; flex-shrink: 0; }
+    .bil .hero-count { font-family: var(--font-num, var(--font-body)); font-weight: 700; font-size: 38px; line-height: 1; color: var(--brand); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+
+    .bil .panel { border-radius: var(--radius); background: var(--card); border: 1px solid var(--hair); padding: 18px 20px; }
+    .bil .panel-h { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 14px; flex-wrap: wrap; row-gap: 6px; }
+    .bil .panel-h > svg { color: var(--brand); }
+    .bil .panel-h .sub { font-weight: 400; color: var(--muted); font-size: 12px; margin-left: auto; }
+
+    .bil .prow { display: grid; grid-template-columns: minmax(0, 1.4fr) 1fr 1fr 46px; align-items: center; gap: 10px; padding: 12px 4px; border-bottom: 1px solid var(--hair); }
+    .bil .prow:last-child { border-bottom: 0; }
+    .bil .prow .pn { display: flex; align-items: center; gap: 11px; font-family: 'Aref Ruqaa', serif; font-weight: 700; font-size: 16px; min-width: 0; overflow: hidden; }
+    .bil .prow .pn svg { color: var(--muted); }
+    .bil .prow .pn .ar { font-size: 14px; color: var(--muted); font-weight: 400; margin-left: 2px; }
+    .bil .prow .adh { font-variant-numeric: tabular-nums; font-size: 15px; font-weight: 600; text-align: center; white-space: nowrap; }
+    .bil .prow .iqa { font-variant-numeric: tabular-nums; font-size: 13.5px; color: var(--brand); text-align: center; white-space: nowrap; }
+    .bil .prow .ampm { font-size: 10px; opacity: .6; margin-left: 2px; }
+    .bil .prow .on { display: flex; justify-content: flex-end; }
+    /* Sunrise has no iqamah/toggle — center its em-dashes so they don't skew to the column edge */
+    .bil .prow.sunrise .on { justify-content: center; }
+    .bil .prow .colh { font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); font-weight: 600; }
+    .bil .prow.head { padding-bottom: 8px; border-bottom: 1px solid var(--hair); }
+    .bil .prow.now { background: var(--brand-soft); border-radius: 12px; border-bottom-color: transparent; margin: 2px 0; }
+    .bil .prow.sunrise .pn { color: var(--gold); font-weight: 700; }
+    .bil .prow.sunrise .pn svg { color: var(--gold); }
+    .bil .prow.skipped { opacity: .42; }
+    .bil .prow.skipped .adh { text-decoration: line-through; }
+    .bil .dash { color: var(--muted); font-size: 13px; }
+
+    .bil .sw { width: 40px; height: 23px; border-radius: 999px; position: relative; background: var(--brand); cursor: pointer; flex-shrink: 0; }
+    .bil .sw::after { content: ""; position: absolute; top: 2.5px; left: 19.5px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left .2s; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+    .bil .sw.off { background: var(--switch-off); }
+    .bil .sw.off::after { left: 2.5px; }
+
+    .bil .chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 500; background: var(--chip); color: var(--muted); border: 1px solid var(--hair); }
+    .bil .btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 11px; font-size: 13px; font-weight: 600; background: var(--brand); color: var(--on-brand); border: 0; cursor: pointer; white-space: nowrap; }
+    .bil .btn:hover { filter: brightness(1.05); }
+    .bil .btn.ghost { background: var(--chip); color: var(--ink); border: 1px solid var(--hair); }
+    .bil .btn.ghost:hover { border-color: var(--brand); color: var(--brand); filter: none; }
+    .bil .btn.block { width: 100%; justify-content: center; padding: 12px; font-size: 14px; }
+    .bil .btn[disabled] { opacity: .55; cursor: default; filter: none; }
+    .bil .row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap); }
+
+    .bil .botbar { display: none; }
+    .bil.is-mobile .tabs { display: none; }
+    .bil.is-mobile .botbar { display: flex; justify-content: space-around; align-items: center; flex-shrink: 0; padding: 9px 6px 11px; background: var(--card); border-top: 1px solid var(--hair); position: relative; z-index: 3; }
+    .bil.is-mobile .botbar .bt { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 9.5px; color: var(--muted); flex: 1; cursor: pointer; transition: color .15s; }
+    .bil.is-mobile .botbar .bt.active { color: var(--brand); }
+    .bil.is-mobile .content { padding: 16px 16px 18px; }
+    .bil.is-mobile .topbar { padding: 16px 18px 12px; }
+    .bil.is-mobile .hero { flex-direction: column; align-items: flex-start; gap: 16px; padding: 22px; }
+    .bil.is-mobile .hero-right { text-align: left; }
+    .bil.is-mobile .hero-count { font-size: 44px; }
+    .bil.is-mobile .row2 { grid-template-columns: minmax(0, 1fr); }
+    .bil.is-mobile .brand .name { font-size: 26px; }
+    .bil.is-mobile .prow { gap: 8px; }
+    .bil.is-mobile .prow .pn { font-size: 15px; gap: 8px; }
+    .bil.is-mobile .prow .pn .ar { display: none; }
+    .bil.is-mobile .call-row { grid-template-columns: 1fr auto !important; }
+    .bil.is-mobile .call-row .adhan-audio { grid-column: 1 / -1; order: 3; }
+    .bil.is-mobile .minigrid { grid-template-columns: repeat(2, 1fr); }
+    .bil.is-mobile .schedgrid { gap: 6px 4px; }
+    .bil.is-mobile .schedgrid .pl { font-size: 13px; gap: 5px; padding-right: 4px; }
+    .bil.is-mobile .daydot { width: 22px; height: 22px; }
+    .bil.is-mobile .spk-top { flex-wrap: wrap; row-gap: 12px; }
+    .bil.is-mobile .spk-id { flex: 1 1 100%; }
+    .bil.is-mobile .spk-actions { margin-left: auto; }
+
+    .bil .texture { position: absolute; inset: 0; z-index: 0; pointer-events: none; background-image: var(--pattern); background-size: var(--pattern-size, 64px 64px); opacity: var(--pattern-opacity, .05); }
+
+    /* ===== panes / titles ===== */
+    .bil .pane-head { margin-bottom: 4px; }
+    .bil .pane-title { display: flex; align-items: center; gap: 10px; font-family: 'Aref Ruqaa', serif; font-weight: 700; font-size: 22px; color: var(--ink); letter-spacing: .01em; }
+    .bil .pane-title svg { color: var(--brand); }
+    .bil .pane-sub { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+    .bil .tabpane { display: flex; flex-direction: column; gap: var(--gap); }
+    @media (prefers-reduced-motion: no-preference) { .bil .tabpane { animation: paneIn .28s ease both; } }
+    @keyframes paneIn { from { transform: translateY(7px); } to { transform: none; } }
+
+    /* ===== form controls ===== */
+    .bil .field { display: flex; flex-direction: column; gap: 6px; }
+    .bil .field > label { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .01em; }
+    .bil .field .hint { font-size: 11.5px; color: var(--muted); }
+    .bil .inp, .bil .sel { width: 100%; font: inherit; font-size: 14px; color: var(--ink); background: var(--chip); border: 1px solid var(--hair); border-radius: 11px; padding: 10px 12px; outline: none; transition: border-color .15s, box-shadow .15s; }
+    .bil .inp:focus, .bil .sel:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+    .bil .sel { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 11px center; padding-right: 34px; cursor: pointer; }
+    .bil .inp::placeholder { color: var(--muted); opacity: .7; }
+
+    .bil .seg { display: inline-flex; background: var(--chip); border: 1px solid var(--hair); border-radius: 11px; padding: 3px; gap: 2px; }
+    .bil .seg button { font: inherit; font-size: 12.5px; font-weight: 600; color: var(--muted); background: transparent; border: 0; border-radius: 8px; padding: 6px 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: color .15s; }
+    .bil .seg button.on { background: var(--brand); color: var(--on-brand); }
+
+    .bil .range { display: flex; align-items: center; gap: 12px; }
+    .bil .range input[type=range] { flex: 1; accent-color: var(--brand); height: 4px; min-width: 0; }
+    .bil .range .val { font-size: 13px; font-weight: 600; color: var(--ink); width: 44px; text-align: right; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+
+    .bil .minigrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+    .bil .minibox { background: var(--chip); border: 1px solid var(--hair); border-radius: 13px; padding: 12px 10px; text-align: center; }
+    .bil .minibox .ml { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; margin-bottom: 9px; }
+    .bil .stepper { display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .bil .stepper button { width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--hair); background: var(--card); color: var(--ink); font-size: 16px; cursor: pointer; display: grid; place-items: center; line-height: 1; }
+    .bil .stepper button:hover { border-color: var(--brand); color: var(--brand); }
+    .bil .stepper .num { font-size: 18px; font-weight: 700; color: var(--ink); min-width: 26px; font-variant-numeric: tabular-nums; }
+    .bil .minibox .unit { font-size: 10.5px; color: var(--muted); margin-top: 5px; }
+
+    .bil .spk { border: 1px solid var(--hair); border-radius: var(--radius); padding: 16px 18px; background: var(--card); }
+    .bil .spk + .spk { margin-top: 12px; }
+    .bil .spk-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .bil .spk-id { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .bil .spk-ic { width: 38px; height: 38px; border-radius: 11px; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; flex-shrink: 0; }
+    .bil .spk-name { font-weight: 700; font-size: 15px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .bil .spk-model { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+    .bil .spk-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .bil .tagpill { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: var(--brand-soft); color: var(--brand); flex-shrink: 0; }
+    .bil .iconghost { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: var(--chip); border: 1px solid var(--hair); color: var(--muted); cursor: pointer; }
+    .bil .iconghost:hover { color: #d9534f; border-color: #d9534f; }
+    .bil .refind { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; font-size: 12px; color: var(--muted); }
+    .bil .refind .sel { width: auto; flex: 1; min-width: 150px; padding: 6px 30px 6px 10px; font-size: 12.5px; }
+    .bil .warnflag { color: var(--gold); font-size: 11.5px; }
+
+    .bil .sched { margin-top: 14px; overflow-x: auto; }
+    .bil .sched-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 10px; flex-wrap: wrap; }
+    .bil .schedgrid { display: grid; grid-template-columns: auto repeat(7, 1fr); gap: 7px 6px; align-items: center; }
+    .bil .schedgrid .dh { text-align: center; font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .bil .schedgrid .pl { font-family: 'Aref Ruqaa', serif; font-weight: 700; font-size: 15px; color: var(--ink); display: flex; align-items: center; gap: 8px; padding-right: 8px; }
+    .bil .schedgrid .pl svg { color: var(--muted); }
+    .bil .daycell { display: grid; place-items: center; }
+    .bil .daydot { width: 26px; height: 26px; border-radius: 8px; cursor: pointer; border: 1px solid var(--hair); background: var(--chip); transition: all .12s; }
+    .bil .daydot.on { background: var(--brand); border-color: var(--brand); }
+    .bil .daydot:hover { border-color: var(--brand); }
+
+    .bil .themegrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .bil .swatch { border: 1.5px solid var(--hair); border-radius: 16px; padding: 14px; cursor: pointer; text-align: left; background: var(--card); transition: border-color .15s, transform .12s; position: relative; }
+    .bil .swatch:hover { transform: translateY(-2px); border-color: var(--brand); }
+    .bil .swatch.on { border-color: var(--brand); }
+    .bil .swatch.on::after { content: ""; position: absolute; top: 12px; right: 12px; width: 18px; height: 18px; border-radius: 50%; background: var(--brand); box-shadow: inset 0 0 0 3px var(--card), 0 0 0 1px var(--brand); }
+    .bil .swatch-bar { display: flex; gap: 6px; margin-bottom: 11px; }
+    .bil .swatch-bar span { width: 26px; height: 26px; border-radius: 7px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }
+    .bil .swatch-name { font-family: 'Aref Ruqaa', serif; font-weight: 700; font-size: 16px; color: var(--ink); }
+    .bil .swatch-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .bil .formgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .bil.is-mobile .formgrid { grid-template-columns: 1fr; }
+    .bil .formgrid .span2 { grid-column: 1 / -1; }
+    .bil .pillrow { display: flex; gap: 8px; flex-wrap: wrap; }
+    .bil .linkbtn { background: none; border: 0; color: var(--brand); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 0; white-space: nowrap; }
+    .bil .note { display: flex; gap: 10px; align-items: flex-start; background: var(--chip); border: 1px solid var(--hair); border-radius: 13px; padding: 12px 14px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+    .bil .note > svg { color: var(--brand); flex-shrink: 0; margin-top: 1px; }
+    .bil .note.warn { border-color: var(--gold); }
+    .bil .note.warn > svg { color: var(--gold); }
+    .bil .note.err { border-color: #d9534f; }
+    .bil .note.err > svg { color: #d9534f; }
+    .bil .note code { font-family: ui-monospace, "Space Grotesk", monospace; background: var(--card); border: 1px solid var(--hair); border-radius: 5px; padding: 1px 6px; color: var(--ink); font-size: 11.5px; }
+
+    /* ===== toast ===== */
+    .bil .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--brand); color: var(--on-brand); font-weight: 600; font-size: 13.5px; padding: 11px 20px; border-radius: 12px; box-shadow: 0 12px 30px -10px rgba(0,0,0,.5); opacity: 0; pointer-events: none; transition: all .3s; z-index: 80; display: flex; align-items: center; gap: 8px; }
+    .bil .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .bil .toast .i-err { display: none; }
+    .bil .toast.err { background: #c0473e; color: #fff; }
+    .bil .toast.err .i-ok { display: none; }
+    .bil .toast.err .i-err { display: block; }
+    .bil.is-mobile .toast { bottom: 86px; }
+
+    /* ===== log modal ===== */
+    .bil .modal { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.55); }
+    .bil .modal .sheet { background: var(--card); border: 1px solid var(--hair); border-radius: 16px; max-width: 640px; width: 100%; max-height: 80vh; display: flex; flex-direction: column; color: var(--ink); box-shadow: 0 30px 80px -30px rgba(0,0,0,.7); }
+    .bil .modal .sheet-h { display: flex; align-items: center; justify-content: space-between; padding: 15px 18px; border-bottom: 1px solid var(--hair); }
+    .bil .modal .sheet-h .t { font-family: 'Aref Ruqaa', serif; font-weight: 700; font-size: 17px; display: flex; align-items: center; gap: 9px; }
+    .bil .modal .sheet-h .t svg { color: var(--brand); }
+    .bil .modal .sheet-b { padding: 12px 18px; overflow-y: auto; }
+    .bil .modal .sheet-f { display: flex; align-items: center; justify-content: space-between; padding: 11px 18px; border-top: 1px solid var(--hair); font-size: 12px; color: var(--muted); }
+    .bil .logrow { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--hair); font-size: 12.5px; }
+    .bil .logrow:last-child { border-bottom: 0; }
+    .bil .logrow .when { color: var(--muted); font-size: 11.5px; }
+    .bil .logrow .ev { color: var(--ink); }
+    .bil .logrow .st { margin-left: auto; font-weight: 600; }
+    .bil .logrow .st.ok { color: var(--brand); }
+    .bil .logrow .st.fail { color: #d9534f; }
+    .bil .logrow .el { color: var(--muted); font-size: 11px; width: 58px; text-align: right; }
+    .bil .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .bil .dot.ok { background: var(--brand); }
+    .bil .dot.fail { background: #d9534f; }
+
+    /* ============================================================
+       PALETTE A — Sakina (warm, serene) — light + dark
+       ============================================================ */
+    .dir-sakina {
+      --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
+      --font-num: "Newsreader", Georgia, serif;
+      --bg: #f3eee3; --ink: #2c352c; --muted: #8a8576;
+      --brand: #2f6b46; --brand-soft: #e3ebe0; --gold: #a9852f; --on-brand: #fdfbf4;
+      --card: #fbf8f0; --hair: #e4ddcc; --chip: #f0eadc; --switch-off: #d8d0bd;
+      --hero-bg: radial-gradient(120% 140% at 85% -10%, #356e49 0%, #244e35 55%, #1d3f2b 100%);
+      --hero-hair: #244e35; --hero-ink: #fbf8f0;
+      --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%232f6b46' stroke-width='1'%3E%3Cpath d='M18 0 L42 0 L60 18 L60 42 L42 60 L18 60 L0 42 L0 18 Z'/%3E%3Cpath d='M30 11 L41 19 L41 41 L30 49 L19 41 L19 19 Z'/%3E%3C/g%3E%3C/svg%3E");
+      --pattern-size: 60px 60px; --pattern-opacity: .05;
+    }
+    .dir-sakina .brand .name { color: #244e35; }
+    .dir-sakina .hero { box-shadow: 0 18px 40px -22px rgba(36,78,53,.6); }
+    .dir-sakina .hero-kicker, .dir-sakina .hero-sub { color: #b6d0bf; }
+    .dir-sakina .hero-glyph { background: rgba(251,248,240,.14); color: #e9c987; }
+    .dir-sakina .hero-count { color: #e9c987; }
+    .dir-sakina .panel { box-shadow: 0 2px 0 rgba(228,221,204,.5); }
+    .dir-sakina .prow.now { box-shadow: inset 0 0 0 1px #cde0d3; }
+
+    .dir-sakina.dark {
+      --bg: #1b1813; --ink: #ece5d6; --muted: #9b9385;
+      --brand: #66b487; --brand-soft: rgba(102,180,135,.14); --gold: #d7b46a; --on-brand: #14120c;
+      --card: #25221a; --hair: #38342a; --chip: #2c2820; --switch-off: #4a4537;
+      --hero-bg: radial-gradient(120% 140% at 85% -10%, #2f6b46 0%, #214733 55%, #18331f 100%);
+      --hero-ink: #fbf8f0;
+      --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23d7b46a' stroke-width='1'%3E%3Cpath d='M18 0 L42 0 L60 18 L60 42 L42 60 L18 60 L0 42 L0 18 Z'/%3E%3Cpath d='M30 11 L41 19 L41 41 L30 49 L19 41 L19 19 Z'/%3E%3C/g%3E%3C/svg%3E");
+      --pattern-opacity: .06;
+    }
+    .dir-sakina.dark { background: radial-gradient(140% 120% at 82% -18%, #221f16 0%, #1b1813 55%); }
+    .dir-sakina.dark .brand .name { color: #79c79a; }
+    .dir-sakina.dark .panel { box-shadow: none; }
+    .dir-sakina.dark .prow.now { box-shadow: inset 0 0 0 1px rgba(102,180,135,.4); }
+
+    /* ============================================================
+       PALETTE B — Layl (refined) — dark + light
+       ============================================================ */
+    .dir-layl {
+      --font-body: "Outfit", system-ui, sans-serif;
+      --font-num: "Space Grotesk", monospace;
+      --bg: #f1f4f2; --ink: #16201c; --muted: #748079;
+      --brand: #218a64; --brand-soft: #e0efe8; --gold: #b0863c; --on-brand: #ffffff;
+      --card: #ffffff; --hair: #e4eae6; --chip: #eaf0ec; --switch-off: #d6ddd8;
+      --hero-bg: linear-gradient(135deg, #1f5240 0%, #173f30 60%, #133327 100%);
+      --hero-hair: #143027; --hero-ink: #f1f6f3;
+      --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23218a64' stroke-width='1'%3E%3Cpath d='M16 16 H48 V48 H16 Z'/%3E%3Cpath d='M32 8 L56 32 L32 56 L8 32 Z'/%3E%3Ccircle cx='32' cy='32' r='7'/%3E%3C/g%3E%3C/svg%3E");
+      --pattern-size: 64px 64px; --pattern-opacity: .05;
+    }
+    .dir-layl .hero { box-shadow: 0 22px 55px -28px rgba(20,48,38,.55), inset 0 1px 0 rgba(255,255,255,.05); }
+    .dir-layl .hero-kicker, .dir-layl .hero-sub { color: #9fc4b4; }
+    .dir-layl .hero-glyph { background: rgba(255,255,255,.1); color: #6fe0b3; box-shadow: 0 0 34px -8px rgba(79,214,166,.6); }
+    .dir-layl .hero-count { color: #6fe0b3; letter-spacing: -.03em; }
+    .dir-layl .hero::after { content: ""; position: absolute; right: -60px; bottom: -90px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, rgba(79,214,166,.18), transparent 65%); }
+    .dir-layl .panel { box-shadow: 0 16px 44px -34px rgba(20,48,38,.5); }
+
+    .dir-layl.dark {
+      --bg: #14171a; --ink: #e7ece9; --muted: #8a948f;
+      --brand: #4cc59a; --brand-soft: rgba(76,197,154,.12); --gold: #d2a85a; --on-brand: #06140e;
+      --card: #1b1f23; --hair: #2a3038; --chip: #232930; --switch-off: #353d45;
+      --hero-bg: linear-gradient(135deg, #1d2c27 0%, #182022 60%, #15191c 100%);
+      --hero-hair: #2c4138; --hero-ink: #f1f6f3;
+      --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%234cc59a' stroke-width='1'%3E%3Cpath d='M16 16 H48 V48 H16 Z'/%3E%3Cpath d='M32 8 L56 32 L32 56 L8 32 Z'/%3E%3Ccircle cx='32' cy='32' r='7'/%3E%3C/g%3E%3C/svg%3E");
+      --pattern-opacity: .055;
+    }
+    .dir-layl.dark { background: radial-gradient(140% 120% at 80% -20%, #1a2420 0%, #14171a 55%); }
+    .dir-layl.dark .hero { box-shadow: 0 24px 60px -30px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.04); }
+    .dir-layl.dark .hero-glyph { background: rgba(76,197,154,.14); color: #4cc59a; box-shadow: 0 0 36px -6px rgba(76,197,154,.5); }
+    .dir-layl.dark .hero-count { color: #4cc59a; }
+    .dir-layl.dark .panel { backdrop-filter: blur(8px); background: rgba(27,31,35,.7); box-shadow: none; }
+    .dir-layl.dark .iconbtn, .dir-layl.dark .chip { background: rgba(35,41,48,.7); }
+  </style>
+</head>
+<body>
+<div id="app" class="bil app dir-sakina">
+<script>
+  /* no-FOUC: apply saved palette/mode + mobile before paint */
+  (function () {
+    var p; try { p = JSON.parse(localStorage.getItem('bilal-prefs-v1')) || {}; } catch (e) { p = {}; }
+    var el = document.getElementById('app');
+    el.classList.remove('dir-sakina', 'dir-layl', 'dark');
+    el.classList.add('dir-' + (p.palette === 'layl' ? 'layl' : 'sakina'));
+    var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (p.mode === 'dark' || (p.mode === 'system' && sysDark)) el.classList.add('dark');
+    if (window.innerWidth < 760) el.classList.add('is-mobile');
+    /* paint the page + browser chrome to match, so home-screen safe areas aren't white */
+    try {
+      var bg = getComputedStyle(el).getPropertyValue('--bg').trim();
+      if (bg) {
+        document.documentElement.style.backgroundColor = bg;
+        if (document.body) document.body.style.backgroundColor = bg;
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', bg);
+      }
+    } catch (e) {}
+  })();
+</script>
+  <div class="texture"></div>
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="brand">
+      <img src="{{ url_for('static', filename='minaret-100.png') }}" alt="Bilâl minaret">
+      <div class="wm">
+        <span class="font-brand name">Bilâl</span>
+        <span class="loc">
+          {%- if has_location -%}
+            {{ config.city }}, {{ config.country }} · {{ config.timezone }}
+          {%- else -%}
+            Location not set — open Settings
+          {%- endif -%}
+        </span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div class="iconbtn" id="mode-toggle" role="button" title="Toggle light / dark">{{ icon('moon', 16, 'i-light') }}{{ icon('sun', 16, 'i-dark') }}</div>
+      <a class="iconbtn" href="/logout" role="button" title="Log out">{{ icon('signOut', 16) }}</a>
+    </div>
+  </div>
+
+  <!-- Top tabs (desktop) -->
+  <div class="tabs">
+    {% for tid, label, ic in TABS %}
+    <div class="tab{% if tid == 'today' %} active{% endif %}" data-tab-btn="{{ tid }}" role="tab">{{ icon(ic, 16) }}{{ label }}</div>
+    {% endfor %}
+  </div>
+
+  <div class="content">
+
+    <!-- Missing-audio banner (populated by JS) -->
+    <div id="audio-warning" class="note warn hidden">
+      {{ icon('warning', 18) }}
+      <div><strong>Missing audio files.</strong> <span id="audio-warning-text"></span></div>
+    </div>
+
+    <!-- Low-disk banner (populated by JS from /api/status) -->
+    <div id="disk-warning" class="note err hidden">
+      {{ icon('hardDrives', 18) }}
+      <div><strong>Low disk space.</strong> <span id="disk-warning-text"></span></div>
+    </div>
+
+    <!-- ============================ TODAY ============================ -->
+    <div class="tabpane" data-tab="today">
+      {% if has_location and next_prayer %}
+      <div class="hero">
+        <div class="texture" style="border-radius:inherit"></div>
+        <div class="hero-left">
+          <div class="hero-glyph">{{ icon(PMETA[next_prayer.name][1], 28) }}</div>
+          <div>
+            <div class="hero-kicker">Next Prayer</div>
+            <div class="hero-name">{{ next_prayer.name }}</div>
+            <div class="hero-sub">Iqamah {{ iqamah_times.get(next_prayer.name, '—') }} · calling on {{ enabled_count }} speaker{{ '' if enabled_count == 1 else 's' }}</div>
+          </div>
+        </div>
+        <div class="hero-right">
+          <div class="hero-kicker">Begins in</div>
+          <div class="hero-count" id="countdown" data-iso="{{ next_prayer.iso }}">--:--:--</div>
+        </div>
+      </div>
+      {% elif not has_location %}
+      <div class="hero">
+        <div class="texture" style="border-radius:inherit"></div>
+        <div class="hero-left">
+          <div class="hero-glyph">{{ icon('mapPin', 28) }}</div>
+          <div>
+            <div class="hero-kicker">Welcome</div>
+            <div class="hero-name">Bilâl</div>
+            <div class="hero-sub">Set your location in Settings to see today's prayer times.</div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="panel">
+        <div class="panel-h">{{ icon('clock') }} Today's Prayer Times<span class="sub">{{ config.calculation_method }}</span></div>
+        {% if has_location %}
+        <div class="prow head">
+          <span class="colh">Prayer</span>
+          <span class="colh" style="text-align:center">Adhan</span>
+          <span class="colh" style="text-align:center">Iqamah</span>
+          <span class="colh" style="text-align:right">On</span>
+        </div>
+        {% for name in ['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'] %}
+        {% set t = prayer_times.get(name) %}
+        {% if t %}
+        {% if name == 'Sunrise' %}
+        <div class="prow sunrise">
+          <span class="pn">{{ icon('sunrise', 17) }}Sunrise<span class="ar">شروق</span></span>
+          {% set bits = t.split(' ') %}
+          <span class="adh">{{ bits[0] }}{% if bits|length > 1 %}<span class="ampm">{{ bits[1] }}</span>{% endif %}</span>
+          <span class="iqa"><span class="dash">—</span></span>
+          <span class="on"><span class="dash">—</span></span>
+        </div>
+        {% else %}
+        {% set skipped = name in config.skip_prayers %}
+        {% set is_now = next_prayer and next_prayer.name == name %}
+        <div class="prow{% if is_now %} now{% endif %}{% if skipped %} skipped{% endif %}">
+          <span class="pn">{{ icon(PMETA[name][1], 17) }}{{ name }}<span class="ar">{{ PMETA[name][0] }}</span></span>
+          {% set bits = t.split(' ') %}
+          <span class="adh">{{ bits[0] }}{% if bits|length > 1 %}<span class="ampm">{{ bits[1] }}</span>{% endif %}</span>
+          <span class="iqa">{{ iqamah_times.get(name, '—') }}</span>
+          <span class="on"><span class="sw{% if skipped %} off{% endif %}" data-skip-prayer="{{ name }}" role="switch" title="Play the Adhan for {{ name }}"></span></span>
+        </div>
+        {% endif %}
+        {% endif %}
+        {% endfor %}
+        {% else %}
+        <p class="pane-sub">Location not configured. Open <strong>Settings</strong> to set it up.</p>
+        {% endif %}
+      </div>
+
+      <div class="row2">
+        <div class="panel">
+          <div class="panel-h">{{ icon('minaretWaves') }} Calling on</div>
+          {% if config.speakers %}
+          <div style="display:flex;flex-direction:column;gap:12px">
+            {% for name, info in config.speakers.items() %}
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+              <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                <span style="color:var(--brand);display:flex">{{ icon('speaker', 17) }}</span>
+                <div style="min-width:0">
+                  <div style="font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ name }}</div>
+                  <div style="font-size:11px;color:var(--muted);white-space:nowrap">{{ info.model or ('Group' if info.is_group else 'Speaker') }}</div>
+                </div>
+              </div>
+              <span class="sw{% if not info.enabled %} off{% endif %}" data-speaker-toggle="{{ name }}" role="switch"></span>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="pane-sub" style="margin:0">No speakers yet — add them in the <strong>Speakers</strong> tab.</p>
+          {% endif %}
+        </div>
+
+        <div class="panel">
+          <div class="panel-h">{{ icon('moon') }} Quiet hours</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <div>
+              <div style="font-weight:600;font-size:14px">Do Not Disturb</div>
+              <div style="font-size:11.5px;color:var(--muted);margin-top:2px">{{ config.dnd_start }} – {{ config.dnd_end }}</div>
+            </div>
+            <span class="sw{% if not config.dnd_enabled %} off{% endif %}" data-config-key="dnd_enabled" role="switch"></span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div>
+              <div style="font-weight:600;font-size:14px">Friday Sela</div>
+              <div style="font-size:11.5px;color:var(--muted);margin-top:2px">{{ config.friday_sela_offset }} min before Jummah</div>
+            </div>
+            <span class="sw{% if not config.friday_sela_enabled %} off{% endif %}" data-config-key="friday_sela_enabled" role="switch"></span>
+          </div>
+          <div class="pillrow" style="margin-top:16px">
+            {% if has_location %}<span class="chip">{{ icon('mapPin', 13) }} {{ config.city }}</span>{% endif %}
+            <span class="chip" id="net-chip">{{ icon('wifi', 13) }} <span>Network</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================ SCHEDULE ============================ -->
+    <div class="tabpane hidden" data-tab="schedule">
+      <div class="pane-head">
+        <div class="pane-title">{{ icon('calendar', 22) }} Schedule</div>
+        <p class="pane-sub">When the Iqamah, Friday Sela, and quiet hours fire — all in one place.</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h">{{ icon('clock') }} Iqamah offsets
+          <label style="margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);font-weight:600">
+            Play Iqamah alert<span class="sw{% if not config.iqamah_enabled %} off{% endif %}" data-config-key="iqamah_enabled" role="switch"></span>
+          </label>
+        </div>
+        <p class="pane-sub" style="margin:-6px 0 14px">Minutes after the Adhan before the Iqamah is called.</p>
+        <div class="field" style="margin-bottom:14px">
+          <label>Iqamah alert tone</label>
+          <select class="sel" id="iqamah-audio">
+            {% for f in iqamah_files %}
+            <option value="{{ f.filename }}"{% if f.filename == config.iqamah_audio_file %} selected{% endif %}>{{ f.label }}</option>
+            {% endfor %}
+          </select>
+          <span class="hint">Drop a matching <code>.mp3</code> into the <code>audio/</code> folder to use a tone.</span>
+        </div>
+        <div class="minigrid">
+          {% for name in prayer_names %}
+          <div class="minibox">
+            <div class="ml">{{ name }}</div>
+            <div class="stepper" data-prayer="{{ name }}">
+              <button type="button" data-step="-1">−</button>
+              <span class="num">{{ config.iqamah_offsets.get(name, 15) }}</span>
+              <button type="button" data-step="1">+</button>
+            </div>
+            <div class="unit">minutes</div>
+          </div>
+          {% endfor %}
+        </div>
+        <button class="btn block" style="margin-top:18px" id="save-offsets">{{ icon('clock', 15) }} Save offsets</button>
+      </div>
+
+      <div class="row2">
+        <div class="panel">
+          <div class="panel-h">{{ icon('calendar') }} Friday Sela
+            <span style="margin-left:auto"><span class="sw{% if not config.friday_sela_enabled %} off{% endif %}" data-config-key="friday_sela_enabled" role="switch"></span></span>
+          </div>
+          <p class="pane-sub" style="margin:-4px 0 14px">Plays before Jummah (Friday Dhuhr) only.</p>
+          <div class="field">
+            <label>Audio</label>
+            <select class="sel" id="sela-audio">
+              {% for f in sela_files %}
+              <option value="{{ f.filename }}"{% if f.filename == config.friday_sela_audio_file %} selected{% endif %}>{{ f.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div style="height:14px"></div>
+          <div class="field">
+            <label>Minutes before Dhuhr</label>
+            <input class="inp" type="number" min="1" max="120" id="sela-offset" value="{{ config.friday_sela_offset }}">
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h">{{ icon('moon') }} Do Not Disturb
+            <span style="margin-left:auto"><span class="sw{% if not config.dnd_enabled %} off{% endif %}" data-config-key="dnd_enabled" role="switch"></span></span>
+          </div>
+          <p class="pane-sub" style="margin:-4px 0 14px">Mute the Adhan during sleep hours.</p>
+          <div class="formgrid">
+            <div class="field"><label>Quiet from</label><input class="inp" type="time" id="dnd-start" value="{{ config.dnd_start }}"></div>
+            <div class="field"><label>Quiet until</label><input class="inp" type="time" id="dnd-end" value="{{ config.dnd_end }}"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================ THE CALL ============================ -->
+    <div class="tabpane hidden" data-tab="call">
+      <div class="pane-head">
+        <div class="pane-title">{{ icon('muezzin', 22) }} The Call</div>
+        <p class="pane-sub">Choose the muezzin's recitation for each prayer. Volume now lives in the <strong>Speakers</strong> tab.</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h">{{ icon('muezzin') }} Adhan recitation</div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          {% for name in prayer_names %}
+          <div class="call-row" style="display:grid;grid-template-columns:120px 1fr auto;gap:12px;align-items:center">
+            <span style="display:flex;align-items:center;gap:9px;font-family:'Aref Ruqaa',serif;font-weight:700;font-size:16px">{{ icon(PMETA[name][1], 17, 'cmuted') }}{{ name }}</span>
+            <select class="sel adhan-audio" data-prayer="{{ name }}">
+              {% if audio_files_by_prayer[name] %}
+                {% for f in audio_files_by_prayer[name] %}
+                <option value="{{ f.filename }}"{% if f.filename == config.adhan_audio_files.get(name) %} selected{% endif %}>{{ f.label }}</option>
+                {% endfor %}
+              {% else %}
+                <option value="" disabled selected>(no audio for {{ name }})</option>
+              {% endif %}
+            </select>
+            <button class="btn ghost preview-btn" data-prayer="{{ name }}">{{ icon('muezzin', 15) }} Preview</button>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="note" style="margin-top:16px">
+          {{ icon('cloudMoon', 16) }}
+          <span>Fajr commonly uses a distinct recitation that includes <em>“aṣ-ṣalātu khayrun min an-nawm.”</em> Set it independently above.</span>
+        </div>
+        <audio id="preview-player" class="hidden"></audio>
+        <button class="btn block" style="margin-top:18px" id="save-recitations">{{ icon('muezzin', 15) }} Save recitations</button>
+      </div>
+    </div>
+
+    <!-- ============================ SPEAKERS ============================ -->
+    <div class="tabpane hidden" data-tab="speakers">
+      <div class="pane-head">
+        <div class="pane-title">{{ icon('minaretWaves', 22) }} Speakers</div>
+        <p class="pane-sub">The Google Nest devices that carry the call. Tap a speaker to set which prayers play on which days.</p>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:-8px">
+        <button class="btn ghost" id="discover-btn">{{ icon('broadcast', 15) }}<span class="discover-label">Discover speakers</span></button>
+      </div>
+
+      {% if config.speakers %}
+      <div class="panel">
+        <div class="panel-h">{{ icon('speaker') }} Default volume<span class="sub">Used by speakers without a custom level</span></div>
+        <p class="pane-sub" style="margin:-4px 0 14px">Set the level every speaker falls back to — saved automatically. Override individual speakers below.</p>
+        <div class="range">
+          {{ icon('speaker', 15, 'cmuted') }}
+          <input type="range" min="0" max="100" id="volume" value="{{ (config.volume * 100)|int }}">
+          <span class="val" id="vol-label">{{ (config.volume * 100)|int }}%</span>
+        </div>
+      </div>
+      {% endif %}
+
+      {% if config.speakers %}
+      <div class="panel">
+        <button class="linkbtn" id="applyall-toggle">{{ icon('calendar', 14) }} Set one schedule for all speakers</button>
+        <div id="applyall-body" class="sched hidden">
+          <div class="sched-head">
+            <div class="seg" data-seg="all">
+              <button class="on" data-kind="adhan">Adhan</button>
+              <button data-kind="iqamah">Iqamah</button>
+            </div>
+          </div>
+          {% for kind in ['adhan','iqamah'] %}
+          <div class="schedgrid sched-kind{% if kind == 'iqamah' %} hidden{% endif %}" data-kind="{{ kind }}">
+            <div></div>
+            {% for label, idx in DAYS %}<div class="dh">{{ label }}</div>{% endfor %}
+            {% for name in prayer_names %}
+            <div class="pl">{{ icon(PMETA[name][1], 15) }}{{ name }}</div>
+            {% for label, idx in DAYS %}
+            <div class="daycell"><div class="daydot on" data-prayer="{{ name }}" data-day="{{ idx }}" title="{{ name }} {{ label }}"></div></div>
+            {% endfor %}
+            {% endfor %}
+          </div>
+          {% endfor %}
+          <button class="btn block" style="margin-top:16px" id="applyall-save">{{ icon('broadcast', 15) }} Apply to all speakers</button>
+        </div>
+      </div>
+      {% endif %}
+
+      {% if config.speakers %}
+      <div>
+        {% for name, info in config.speakers.items() %}
+        {% set sp_vol = info.get('volume') %}
+        {% set match_by = info.get('match_by', 'device') %}
+        <div class="spk" data-speaker="{{ name }}">
+          <div class="spk-top">
+            <div class="spk-id">
+              <div class="spk-ic">{{ icon('speaker', 19) }}</div>
+              <div style="min-width:0">
+                <div style="display:flex;align-items:center;gap:8px;min-width:0">
+                  <span class="spk-name">{{ name }}</span>
+                  {% if info.is_group %}<span class="tagpill">Group</span>{% endif %}
+                </div>
+                <div class="spk-model">{{ info.model or ('Speaker group' if info.is_group else 'Google Cast device') }}</div>
+              </div>
+            </div>
+            <div class="spk-actions">
+              <button class="btn ghost test-btn" data-speaker="{{ name }}">{{ icon('muezzin', 15) }} Test</button>
+              <div class="iconghost remove-btn" data-speaker="{{ name }}" role="button" title="Remove speaker">{{ icon('trash', 16) }}</div>
+              <span class="sw{% if not info.enabled %} off{% endif %}" data-speaker-toggle="{{ name }}" role="switch"></span>
+            </div>
+          </div>
+
+          <div class="range" style="margin-top:14px">
+            {{ icon('speaker', 15, 'cmuted') }}
+            <input type="range" min="0" max="100" class="spk-volume" data-speaker="{{ name }}" value="{{ ((sp_vol if sp_vol is not none else config.volume) * 100)|int }}">
+            <span class="val">{{ ((sp_vol if sp_vol is not none else config.volume) * 100)|int }}%</span>
+            <span class="tagpill vf-custom{% if sp_vol is none %} hidden{% endif %}" data-speaker="{{ name }}">{{ icon('sliders', 12) }} Custom</span>
+            <span class="vf-default{% if sp_vol is not none %} hidden{% endif %}" data-speaker="{{ name }}" style="font-size:11px;font-weight:600;color:var(--muted)">Default</span>
+            <button class="linkbtn spk-vol-reset{% if sp_vol is none %} hidden{% endif %}" data-speaker="{{ name }}" title="Reset to default volume" style="font-size:11.5px">reset</button>
+          </div>
+
+          <div class="refind">
+            {{ icon('crosshair', 14) }}
+            <span>Re-find by:</span>
+            <select class="sel speaker-match-by" data-speaker="{{ name }}">
+              <option value="device"{% if match_by != 'name' %} selected{% endif %}>This exact device</option>
+              <option value="name"{% if match_by == 'name' %} selected{% endif %}>Any device named “{{ name }}”</option>
+            </select>
+            {% if match_by != 'name' and not info.get('uuid') %}
+            <span class="warnflag" title="No device ID stored yet — run Discover so this speaker can be pinned to its exact unit.">⚠ no ID yet</span>
+            {% endif %}
+          </div>
+
+          <div style="margin-top:12px">
+            <button class="linkbtn sched-toggle" data-speaker="{{ name }}">{{ icon('calendar', 14) }}<span class="sched-toggle-label">Edit prayer schedule</span></button>
+            <div class="sched hidden">
+              <div class="sched-head">
+                <div class="seg" data-seg="{{ name }}">
+                  <button class="on" data-kind="adhan">Adhan</button>
+                  <button data-kind="iqamah">Iqamah</button>
+                </div>
+                <button class="linkbtn logs-btn" data-speaker="{{ name }}">{{ icon('fileText', 14) }} Logs</button>
+              </div>
+              {% for kind in ['adhan','iqamah'] %}
+              {% set sched = info.get('schedule') if kind == 'adhan' else (info.get('iqamah_schedule') if info.get('iqamah_schedule') is not none else info.get('schedule')) %}
+              <div class="schedgrid sched-kind{% if kind == 'iqamah' %} hidden{% endif %}" data-speaker="{{ name }}" data-kind="{{ kind }}">
+                <div></div>
+                {% for label, idx in DAYS %}<div class="dh">{{ label }}</div>{% endfor %}
+                {% for prayer in prayer_names %}
+                {% set pdays = sched.get(prayer) if sched else none %}
+                <div class="pl">{{ icon(PMETA[prayer][1], 15) }}{{ prayer }}</div>
+                {% for label, idx in DAYS %}
+                {% set active = (sched is none) or (prayer not in sched) or (pdays is none) or (idx in pdays) %}
+                <div class="daycell"><div class="daydot{% if active %} on{% endif %}" data-prayer="{{ prayer }}" data-day="{{ idx }}" title="{{ prayer }} {{ label }}"></div></div>
+                {% endfor %}
+                {% endfor %}
+              </div>
+              {% endfor %}
+              {% if info.get('iqamah_schedule') is none %}
+              <p class="pane-sub iqamah-hint" style="margin-top:8px;font-style:italic">Iqamah inherits the Adhan schedule until you customise it here.</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="note">{{ icon('info', 16) }}<span>No speakers discovered yet. Click <strong>Discover speakers</strong> to scan your network for Google Nest / Cast devices.</span></div>
+      {% endif %}
+    </div>
+
+    <!-- ============================ SETTINGS ============================ -->
+    <div class="tabpane hidden" data-tab="settings">
+      <div class="pane-head">
+        <div class="pane-title">{{ icon('sliders', 22) }} Settings</div>
+        <p class="pane-sub">Appearance, location, and how prayer times are calculated.</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h">{{ icon('moonStars') }} Appearance</div>
+        <p class="pane-sub" style="margin:-4px 0 14px">Pick a theme and mode. Your choice is remembered on this device.</p>
+        <div class="themegrid">
+          <button class="swatch" data-swatch="sakina">
+            <div class="swatch-bar"><span style="background:#2f6b46"></span><span style="background:#a9852f"></span><span style="background:#f3eee3"></span></div>
+            <div class="swatch-name">Sakina</div>
+            <div class="swatch-desc">Warm &amp; serene</div>
+          </button>
+          <button class="swatch" data-swatch="layl">
+            <div class="swatch-bar"><span style="background:#4cc59a"></span><span style="background:#d2a85a"></span><span style="background:#14171a"></span></div>
+            <div class="swatch-name">Layl</div>
+            <div class="swatch-desc">Refined jade</div>
+          </button>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:18px;flex-wrap:wrap;gap:10px">
+          <span style="font-size:13px;font-weight:600;color:var(--ink)">Mode</span>
+          <div class="seg" id="mode-seg">
+            <button data-mode-opt="light">{{ icon('sun', 14) }}Light</button>
+            <button data-mode-opt="dark">{{ icon('moon', 14) }}Dark</button>
+            <button data-mode-opt="system">{{ icon('monitor', 14, 'i-sys-desktop') }}{{ icon('phone', 14, 'i-sys-mobile') }}System</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h">{{ icon('mapPin') }} Location</div>
+        <div class="formgrid">
+          <div class="field"><label>Latitude</label><input class="inp" id="lat" type="number" step="any" value="{{ config.latitude if config.latitude is not none else '' }}"></div>
+          <div class="field"><label>Longitude</label><input class="inp" id="lon" type="number" step="any" value="{{ config.longitude if config.longitude is not none else '' }}"></div>
+          <div class="field"><label>City</label><input class="inp" id="city" type="text" value="{{ config.city if config.city and config.city != 'Unknown' else '' }}"></div>
+          <div class="field"><label>Country</label><input class="inp" id="country" type="text" value="{{ config.country if config.country and config.country != 'Unknown' else '' }}"></div>
+          <div class="field span2"><label>Timezone</label><input class="inp" id="timezone" type="text" placeholder="e.g. America/Chicago" value="{{ config.timezone if config.timezone and config.timezone != 'UTC' else '' }}"></div>
+        </div>
+        <div style="display:flex;gap:18px;margin-top:14px;flex-wrap:wrap">
+          <button class="linkbtn" id="detect-btn">{{ icon('broadcast', 14) }} Auto-detect from IP</button>
+          <button class="linkbtn" id="geocode-toggle">{{ icon('mapPin', 14) }} Look up by address</button>
+        </div>
+        <div id="geocode-row" class="hidden" style="margin-top:12px">
+          <div style="display:flex;gap:8px">
+            <input class="inp" id="address" type="text" placeholder="e.g. Austin, TX or 123 Main St, Dallas">
+            <button class="btn ghost" id="geocode-btn">Look up</button>
+          </div>
+          <p id="geocode-status" class="hint" style="margin-top:6px;color:var(--muted);font-size:11.5px"></p>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="panel">
+          <div class="panel-h">{{ icon('clock') }} Calculation method</div>
+          <div class="field">
+            <label>Method</label>
+            <select class="sel" id="calc-method">
+              {% for m in methods %}
+              <option value="{{ m }}"{% if m == config.calculation_method %} selected{% endif %}>{{ m }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <p class="pane-sub" style="margin-top:10px">Determines Fajr and Isha twilight angles. ISNA suits most of North America.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-h">{{ icon('wifi') }} Network</div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+            <span class="tagpill" id="wifi-pill">{{ icon('wifi', 13) }} <span id="wifi-pill-text">Checking…</span></span>
+            <span style="font-size:13px;color:var(--muted)" id="wifi-detail"></span>
+          </div>
+          <div class="note">
+            {{ icon('info', 16) }}
+            <span>To change networks, SSH to the Pi and run <code>sudo nmcli device wifi connect "SSID" password "…"</code>.</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn block" id="save-settings">{{ icon('sliders', 15) }} Save settings</button>
+    </div>
+
+  </div>
+
+  <!-- Bottom tabs (mobile) -->
+  <div class="botbar">
+    {% for tid, label, ic in TABS %}
+    <div class="bt{% if tid == 'today' %} active{% endif %}" data-tab-btn="{{ tid }}" role="tab">{{ icon(ic, 21) }}{{ label }}</div>
+    {% endfor %}
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"><span class="ticon">{{ icon('check', 15, 'i-ok') }}{{ icon('warning', 15, 'i-err') }}</span><span id="toast-msg"></span></div>
+
+  <!-- Playback log modal -->
+  <div class="modal hidden" id="log-modal">
+    <div class="sheet">
+      <div class="sheet-h">
+        <div class="t">{{ icon('fileText', 18) }}<span id="log-title">Playback log</span></div>
+        <div class="iconbtn" id="log-close" role="button">{{ icon('signOut', 16) }}</div>
+      </div>
+      <div class="sheet-b" id="log-body"><p class="pane-sub">Loading…</p></div>
+      <div class="sheet-f">
+        <span id="log-count"></span>
+        <div style="display:flex;gap:14px">
+          <button class="linkbtn" id="log-refresh">{{ icon('broadcast', 14) }} Refresh</button>
+          <button class="linkbtn" id="log-clear" style="color:#d9534f">{{ icon('trash', 14) }} Clear all</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+    var PRAYERS = {{ prayer_names | tojson }};
+    var GLOBAL_VOLUME = {{ (config.volume * 100)|int }};
+    var TAB_IDS = ['today', 'schedule', 'call', 'speakers', 'settings'];
+
+    var app = document.getElementById('app');
+    function $(s, r) { return (r || document).querySelector(s); }
+    function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+
+    /* ---------- prefs / theme ---------- */
+    var PREFS_KEY = 'bilal-prefs-v1';
+    function loadPrefs() { try { return JSON.parse(localStorage.getItem(PREFS_KEY)) || {}; } catch (e) { return {}; } }
+    var prefs = loadPrefs();
+    if (prefs.palette !== 'layl') prefs.palette = 'sakina';
+    if (['light', 'dark', 'system'].indexOf(prefs.mode) < 0) prefs.mode = 'light';
+    if (TAB_IDS.indexOf(prefs.tab) < 0) prefs.tab = 'today';
+    function savePrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) {} }
+
+    /* 'system' follows the OS setting; light/dark are explicit overrides */
+    var darkMQ = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    function effectiveDark() { return prefs.mode === 'dark' || (prefs.mode === 'system' && !!(darkMQ && darkMQ.matches)); }
+
+    /* keep the page background + browser/PWA chrome matched to the active theme */
+    function updateChrome() {
+      try {
+        var bg = getComputedStyle(app).getPropertyValue('--bg').trim();
+        if (!bg) return;
+        document.documentElement.style.backgroundColor = bg;
+        document.body.style.backgroundColor = bg;
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', bg);
+      } catch (e) {}
+    }
+
+    function applyTheme() {
+      app.classList.remove('dir-sakina', 'dir-layl', 'dark');
+      app.classList.add('dir-' + prefs.palette);
+      if (effectiveDark()) app.classList.add('dark');
+      $$('[data-swatch]').forEach(function (s) { s.classList.toggle('on', s.dataset.swatch === prefs.palette); });
+      $$('[data-mode-opt]').forEach(function (b) { b.classList.toggle('on', b.dataset.modeOpt === prefs.mode); });
+      updateChrome();
+    }
+    if (darkMQ) {
+      var onSysChange = function () { if (prefs.mode === 'system') applyTheme(); };
+      if (darkMQ.addEventListener) darkMQ.addEventListener('change', onSysChange);
+      else if (darkMQ.addListener) darkMQ.addListener(onSysChange);
+    }
+
+    /* ---------- tabs ---------- */
+    function showTab(id) {
+      if (TAB_IDS.indexOf(id) < 0) id = 'today';
+      prefs.tab = id; savePrefs();
+      $$('.tabpane').forEach(function (p) { p.classList.toggle('hidden', p.dataset.tab !== id); });
+      $$('[data-tab-btn]').forEach(function (b) { b.classList.toggle('active', b.dataset.tabBtn === id); });
+    }
+    $$('[data-tab-btn]').forEach(function (b) { b.addEventListener('click', function () { showTab(b.dataset.tabBtn); }); });
+
+    /* ---------- responsive ---------- */
+    window.addEventListener('resize', function () { app.classList.toggle('is-mobile', window.innerWidth < 760); });
+
+    /* ---------- toast ---------- */
+    var toastTimer;
+    function toast(msg, err) {
+      var t = $('#toast');
+      $('#toast-msg').textContent = msg;
+      t.classList.toggle('err', !!err);
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2400);
+    }
+
+    /* ---------- save helpers ---------- */
+    function postJSON(url, body) {
+      return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    }
+    function saveConfig(partial, okMsg) {
+      return postJSON('/api/config', partial).then(function (r) {
+        if (r.ok) { if (okMsg) toast(okMsg); return true; }
+        return r.json().then(function (d) {
+          toast(d && d.errors && d.errors[0] ? d.errors[0] : 'Save failed', true); return false;
+        }).catch(function () { toast('Save failed', true); return false; });
+      }).catch(function () { toast('Network error', true); return false; });
+    }
+    function saveSpeakers(partial, okMsg) {
+      return postJSON('/api/speakers', partial).then(function (r) {
+        if (r.ok) { if (okMsg) toast(okMsg); return true; }
+        return r.json().then(function (d) {
+          toast((d && (d.error || (d.errors && d.errors[0]))) || 'Save failed', true); return false;
+        }).catch(function () { toast('Save failed', true); return false; });
+      }).catch(function () { toast('Network error', true); return false; });
+    }
+
+    /* ---------- switches ---------- */
+    function isOff(sw) { return sw.classList.contains('off'); }
+    function setOn(sw, on) { sw.classList.toggle('off', !on); }
+    $$('.sw').forEach(function (sw) {
+      sw.addEventListener('click', function () {
+        var newOn = isOff(sw); /* currently off → turning on */
+        if (sw.dataset.configKey) {
+          var key = sw.dataset.configKey;
+          $$('.sw').forEach(function (e) { if (e.dataset.configKey === key) setOn(e, newOn); });
+          var p = {}; p[key] = newOn; saveConfig(p, 'Saved');
+        } else if (sw.dataset.speakerToggle) {
+          var name = sw.dataset.speakerToggle;
+          $$('.sw').forEach(function (e) { if (e.dataset.speakerToggle === name) setOn(e, newOn); });
+          var body = {}; body[name] = { enabled: newOn }; saveSpeakers(body);
+        } else if (sw.dataset.skipPrayer) {
+          setOn(sw, newOn);
+          var skip = [];
+          $$('.sw').forEach(function (e) { if (e.dataset.skipPrayer && isOff(e)) skip.push(e.dataset.skipPrayer); });
+          saveConfig({ skip_prayers: skip }, newOn ? (sw.dataset.skipPrayer + ' on') : (sw.dataset.skipPrayer + ' skipped'));
+        }
+      });
+    });
+
+    /* ---------- countdown ---------- */
+    var cd = $('#countdown');
+    if (cd && cd.dataset.iso) {
+      var target = new Date(cd.dataset.iso).getTime();
+      var tick = function () {
+        var diff = Math.max(0, Math.floor((target - Date.now()) / 1000));
+        if (diff === 0) { cd.textContent = 'Now'; setTimeout(function () { location.reload(); }, 60000); return; }
+        var h = Math.floor(diff / 3600), m = Math.floor((diff % 3600) / 60), s = diff % 60;
+        cd.textContent = h + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      };
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    /* ---------- theme controls ---------- */
+    $('#mode-toggle').addEventListener('click', function () { prefs.mode = effectiveDark() ? 'light' : 'dark'; applyTheme(); savePrefs(); });
+    $$('[data-swatch]').forEach(function (s) { s.addEventListener('click', function () { prefs.palette = s.dataset.swatch; applyTheme(); savePrefs(); }); });
+    $$('[data-mode-opt]').forEach(function (b) { b.addEventListener('click', function () { prefs.mode = b.dataset.modeOpt; applyTheme(); savePrefs(); }); });
+
+    /* ---------- iqamah steppers + save ---------- */
+    $$('.stepper button').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var numEl = btn.parentNode.querySelector('.num');
+        var v = parseInt(numEl.textContent, 10) || 0;
+        v = Math.max(0, Math.min(120, v + parseInt(btn.dataset.step, 10)));
+        numEl.textContent = v;
+      });
+    });
+    var saveOffsets = $('#save-offsets');
+    if (saveOffsets) saveOffsets.addEventListener('click', function () {
+      var offsets = {};
+      $$('.stepper').forEach(function (st) { offsets[st.dataset.prayer] = parseInt(st.querySelector('.num').textContent, 10) || 0; });
+      saveConfig({ iqamah_offsets: offsets, iqamah_audio_file: $('#iqamah-audio').value }, 'Iqamah offsets saved');
+    });
+
+    /* ---------- Friday Sela + DND auto-save ---------- */
+    function bindChange(id, build) {
+      var el = $('#' + id); if (!el) return;
+      el.addEventListener('change', function () { saveConfig(build(), 'Saved'); });
+    }
+    bindChange('sela-audio', function () { return { friday_sela_audio_file: $('#sela-audio').value }; });
+    bindChange('sela-offset', function () { return { friday_sela_offset: parseInt($('#sela-offset').value, 10) || 45 }; });
+    bindChange('dnd-start', function () { return { dnd_start: $('#dnd-start').value }; });
+    bindChange('dnd-end', function () { return { dnd_end: $('#dnd-end').value }; });
+
+    /* ---------- The Call: preview + save audio + volume ---------- */
+    $$('.preview-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var sel = null;
+        $$('.adhan-audio').forEach(function (s) { if (s.dataset.prayer === btn.dataset.prayer) sel = s; });
+        if (!sel || !sel.value) return;
+        var player = $('#preview-player');
+        player.src = '/audio/' + encodeURIComponent(sel.value);
+        player.classList.remove('hidden'); player.controls = true; player.play();
+      });
+    });
+    var saveRecitations = $('#save-recitations');
+    if (saveRecitations) saveRecitations.addEventListener('click', function () {
+      var files = {};
+      $$('.adhan-audio').forEach(function (sel) { if (sel.value) files[sel.dataset.prayer] = sel.value; });
+      saveConfig({ adhan_audio_files: files }, 'Recitations saved');
+    });
+
+    /* ---------- Speakers: default volume (auto-saves) ---------- */
+    var vol = $('#volume'), volLabel = $('#vol-label');
+    if (vol) {
+      var volTimer;
+      vol.addEventListener('input', function () {
+        var pct = parseInt(vol.value, 10);
+        if (volLabel) volLabel.textContent = pct + '%';
+        GLOBAL_VOLUME = pct;
+        /* speakers without their own level follow the default — keep them in sync */
+        $$('.spk').forEach(function (card) {
+          var reset = card.querySelector('.spk-vol-reset');
+          if (reset && reset.classList.contains('hidden')) {
+            var slider = card.querySelector('.spk-volume');
+            if (slider) {
+              slider.value = pct;
+              var v = card.querySelector('.range .val');
+              if (v) v.textContent = pct + '%';
+            }
+          }
+        });
+        clearTimeout(volTimer);
+        volTimer = setTimeout(function () { saveConfig({ volume: pct / 100 }, 'Default volume saved'); }, 350);
+      });
+    }
+
+    /* ---------- Settings: save / detect / geocode ---------- */
+    var saveSettings = $('#save-settings');
+    if (saveSettings) saveSettings.addEventListener('click', function () {
+      var body = {
+        latitude: parseFloat($('#lat').value) || null,
+        longitude: parseFloat($('#lon').value) || null,
+        city: $('#city').value.trim(),
+        country: $('#country').value.trim(),
+        timezone: $('#timezone').value.trim(),
+        calculation_method: $('#calc-method').value
+      };
+      saveConfig(body, 'Settings saved').then(function (ok) { if (ok) setTimeout(function () { location.reload(); }, 900); });
+    });
+    function applyLocation(d) {
+      $('#lat').value = d.latitude; $('#lon').value = d.longitude;
+      if (d.city && d.city !== 'Unknown') $('#city').value = d.city;
+      if (d.country && d.country !== 'Unknown') $('#country').value = d.country;
+      if (d.timezone && d.timezone !== 'UTC') $('#timezone').value = d.timezone;
+    }
+    var detectBtn = $('#detect-btn');
+    if (detectBtn) detectBtn.addEventListener('click', function () {
+      detectBtn.disabled = true;
+      fetch('/api/detect-location', { method: 'POST' }).then(function (r) {
+        return r.json().then(function (d) { return { ok: r.ok, d: d }; }).catch(function () { return { ok: r.ok, d: {} }; });
+      }).then(function (res) {
+        if (res.ok) { applyLocation(res.d); toast('Detected: ' + res.d.city + ', ' + res.d.country); }
+        else { toast((res.d && res.d.error) || 'Could not detect location from IP', true); }
+      }).catch(function () { toast('Network error during detection', true); })
+        .then(function () { detectBtn.disabled = false; });
+    });
+    var geoToggle = $('#geocode-toggle');
+    if (geoToggle) geoToggle.addEventListener('click', function () { $('#geocode-row').classList.toggle('hidden'); });
+    var geoBtn = $('#geocode-btn');
+    if (geoBtn) geoBtn.addEventListener('click', function () {
+      var address = $('#address').value.trim();
+      var status = $('#geocode-status');
+      if (!address) { status.textContent = 'Enter an address first.'; return; }
+      geoBtn.disabled = true; status.textContent = 'Contacting OpenStreetMap…';
+      postJSON('/api/geocode', { address: address }).then(function (r) {
+        return r.json().then(function (d) { return { ok: r.ok, d: d }; });
+      }).then(function (res) {
+        if (res.ok) {
+          applyLocation(res.d);
+          status.textContent = res.d.city + ', ' + res.d.country + ' — ' + res.d.timezone +
+            ' (' + Number(res.d.latitude).toFixed(4) + ', ' + Number(res.d.longitude).toFixed(4) + ')';
+          toast('Found: ' + res.d.city + ', ' + res.d.country);
+        } else {
+          status.textContent = (res.d && res.d.error) || 'Lookup failed';
+          toast('Lookup failed', true);
+        }
+      }).catch(function () { status.textContent = 'Network error. Enter coordinates manually.'; toast('Network error', true); })
+        .then(function () { geoBtn.disabled = false; });
+    });
+
+    /* ---------- Speakers: discover / test / remove / volume / match-by ---------- */
+    var discoverBtn = $('#discover-btn');
+    if (discoverBtn) discoverBtn.addEventListener('click', function () {
+      var label = discoverBtn.querySelector('.discover-label');
+      discoverBtn.disabled = true; if (label) label.textContent = 'Scanning…';
+      fetch('/api/discover-speakers', { method: 'POST' }).then(function (r) {
+        if (!r.ok) { toast('Discovery failed', true); return null; }
+        return r.json();
+      }).then(function (d) {
+        if (d) { toast('Found ' + d.speakers.length + ' speaker(s)'); setTimeout(function () { location.reload(); }, 1200); }
+        else { discoverBtn.disabled = false; if (label) label.textContent = 'Discover speakers'; }
+      }).catch(function () { toast('Network error', true); discoverBtn.disabled = false; if (label) label.textContent = 'Discover speakers'; });
+    });
+    $$('.test-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var name = btn.dataset.speaker;
+        toast('Testing on ' + name + '…');
+        postJSON('/api/test-speaker', { speaker: name }).then(function (r) {
+          toast(r.ok ? 'Playing on ' + name : 'Test failed for ' + name, !r.ok);
+        }).catch(function () { toast('Test failed for ' + name, true); });
+      });
+    });
+    $$('.remove-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var name = btn.dataset.speaker;
+        if (!confirm('Remove "' + name + '" from saved speakers?')) return;
+        fetch('/api/speakers/' + encodeURIComponent(name), { method: 'DELETE' }).then(function (r) {
+          if (r.ok) { toast('Removed ' + name); setTimeout(function () { location.reload(); }, 600); }
+          else toast('Failed to remove ' + name, true);
+        }).catch(function () { toast('Network error', true); });
+      });
+    });
+    /* flag a speaker's volume row as Custom (own level) or Default (follows the global) */
+    function setVolFlags(range, custom) {
+      if (!range) return;
+      var c = range.querySelector('.vf-custom'), d = range.querySelector('.vf-default'), r = range.querySelector('.spk-vol-reset');
+      if (c) c.classList.toggle('hidden', !custom);
+      if (d) d.classList.toggle('hidden', custom);
+      if (r) r.classList.toggle('hidden', !custom);
+    }
+    $$('.spk-volume').forEach(function (slider) {
+      var timer;
+      slider.addEventListener('input', function () {
+        var name = slider.dataset.speaker;
+        var range = slider.closest('.range');
+        range.querySelector('.val').textContent = slider.value + '%';
+        setVolFlags(range, parseInt(slider.value, 10) !== GLOBAL_VOLUME);
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          var body = {}; body[name] = { volume: parseInt(slider.value, 10) / 100 }; saveSpeakers(body);
+        }, 300);
+      });
+    });
+    $$('.spk-vol-reset').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var name = btn.dataset.speaker;
+        var range = btn.closest('.range');
+        var slider = range ? range.querySelector('.spk-volume') : null;
+        if (slider) { slider.value = GLOBAL_VOLUME; range.querySelector('.val').textContent = GLOBAL_VOLUME + '%'; }
+        setVolFlags(range, false);
+        var body = {}; body[name] = { volume: null }; saveSpeakers(body, 'Reset to default volume');
+      });
+    });
+    $$('.speaker-match-by').forEach(function (sel) {
+      sel.addEventListener('change', function () {
+        var name = sel.dataset.speaker;
+        var body = {}; body[name] = { match_by: sel.value }; saveSpeakers(body);
+        toast(sel.value === 'name' ? '"' + name + '" re-found by name' : '"' + name + '" pinned to this device');
+      });
+    });
+
+    /* ---------- schedulers (per-speaker + apply-all) ---------- */
+    function buildSchedule(gridEl) {
+      if (!gridEl) return null;
+      var sched = {};
+      PRAYERS.forEach(function (p) {
+        var days = [];
+        $$('.daydot', gridEl).forEach(function (d) { if (d.dataset.prayer === p && d.classList.contains('on')) days.push(parseInt(d.dataset.day, 10)); });
+        sched[p] = days;
+      });
+      return sched;
+    }
+    function gridForKind(container, kind) {
+      var found = null;
+      $$('.sched-kind', container).forEach(function (g) { if (g.dataset.kind === kind) found = g; });
+      return found;
+    }
+    /* seg switch (adhan / iqamah) scoped to its own .sched container */
+    $$('.seg[data-seg]').forEach(function (seg) {
+      var container = seg.closest('.sched');
+      $$('button', seg).forEach(function (b) {
+        b.addEventListener('click', function () {
+          var kind = b.dataset.kind;
+          $$('button', seg).forEach(function (x) { x.classList.toggle('on', x === b); });
+          $$('.sched-kind', container).forEach(function (g) { g.classList.toggle('hidden', g.dataset.kind !== kind); });
+        });
+      });
+    });
+    /* per-speaker day dots persist immediately */
+    $$('.spk .daydot').forEach(function (dot) {
+      dot.addEventListener('click', function () {
+        dot.classList.toggle('on');
+        var grid = dot.closest('.schedgrid');
+        var kind = grid.dataset.kind;
+        var name = grid.dataset.speaker;
+        var field = kind === 'iqamah' ? 'iqamah_schedule' : 'schedule';
+        var body = {}; body[name] = {}; body[name][field] = buildSchedule(grid);
+        saveSpeakers(body);
+        if (kind === 'iqamah') {
+          var sc = grid.closest('.sched');
+          var hint = sc ? sc.querySelector('.iqamah-hint') : null;
+          if (hint) hint.classList.add('hidden');
+        }
+      });
+    });
+    /* apply-all day dots are visual until "Apply" pressed */
+    $$('#applyall-body .daydot').forEach(function (dot) { dot.addEventListener('click', function () { dot.classList.toggle('on'); }); });
+    var applyToggle = $('#applyall-toggle');
+    if (applyToggle) applyToggle.addEventListener('click', function () { $('#applyall-body').classList.toggle('hidden'); });
+    var applySave = $('#applyall-save');
+    if (applySave) applySave.addEventListener('click', function () {
+      var body = $('#applyall-body');
+      var seg = $('.seg[data-seg="all"]', body);
+      var onBtn = seg ? $('button.on', seg) : null;
+      var kind = onBtn ? onBtn.dataset.kind : 'adhan';
+      var sched = buildSchedule(gridForKind(body, kind));
+      postJSON('/api/speakers/schedule/apply-all', { schedule: sched, kind: kind }).then(function (r) {
+        if (r.ok) { toast((kind === 'iqamah' ? 'Iqamah' : 'Adhan') + ' schedule applied to all'); setTimeout(function () { location.reload(); }, 1000); }
+        else toast('Failed to apply', true);
+      }).catch(function () { toast('Network error', true); });
+    });
+    $$('.sched-toggle').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var box = btn.parentNode.querySelector('.sched');
+        if (!box) return;
+        var nowHidden = box.classList.toggle('hidden');
+        var label = btn.querySelector('.sched-toggle-label');
+        if (label) label.textContent = nowHidden ? 'Edit prayer schedule' : 'Hide schedule';
+      });
+    });
+
+    /* ---------- playback log modal ---------- */
+    var logSpeaker = null;
+    var logModal = $('#log-modal');
+    function openLog(name) { logSpeaker = name; $('#log-title').textContent = 'Playback log — ' + name; logModal.classList.remove('hidden'); refreshLog(); }
+    function closeLog() { logModal.classList.add('hidden'); logSpeaker = null; }
+    function refreshLog() {
+      var body = $('#log-body'), count = $('#log-count');
+      body.replaceChildren();
+      var p = document.createElement('p'); p.className = 'pane-sub'; p.textContent = 'Loading…'; body.appendChild(p);
+      var params = new URLSearchParams({ limit: '100' });
+      if (logSpeaker) params.set('speaker', logSpeaker);
+      fetch('/api/playback-log?' + params).then(function (r) { return r.json(); }).then(function (d) {
+        body.replaceChildren();
+        if (!d.entries || !d.entries.length) {
+          var e = document.createElement('p'); e.className = 'pane-sub'; e.textContent = 'No playback attempts recorded yet.'; body.appendChild(e);
+          count.textContent = ''; return;
+        }
+        d.entries.forEach(function (entry) { body.appendChild(makeLogRow(entry)); });
+        count.textContent = d.count + (d.count === 1 ? ' entry' : ' entries');
+      }).catch(function () {
+        body.replaceChildren();
+        var e = document.createElement('p'); e.className = 'pane-sub'; e.style.color = '#d9534f'; e.textContent = 'Failed to load logs.'; body.appendChild(e);
+      });
+    }
+    function makeLogRow(entry) {
+      var row = document.createElement('div'); row.className = 'logrow';
+      var dot = document.createElement('span'); dot.className = 'dot ' + (entry.ok ? 'ok' : 'fail'); row.appendChild(dot);
+      var when = document.createElement('span'); when.className = 'when';
+      try { when.textContent = new Date(entry.ts).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
+      catch (e) { when.textContent = entry.ts || ''; }
+      row.appendChild(when);
+      var ev = document.createElement('span'); ev.className = 'ev'; ev.textContent = entry.prayer ? (entry.event + ' ' + entry.prayer) : entry.event; row.appendChild(ev);
+      var st = document.createElement('span'); st.className = 'st ' + (entry.ok ? 'ok' : 'fail'); st.textContent = entry.ok ? 'OK' : 'FAIL'; row.appendChild(st);
+      if (typeof entry.elapsed_ms !== 'undefined') { var el = document.createElement('span'); el.className = 'el'; el.textContent = entry.elapsed_ms + ' ms'; row.appendChild(el); }
+      return row;
+    }
+    $$('.logs-btn').forEach(function (btn) { btn.addEventListener('click', function () { openLog(btn.dataset.speaker); }); });
+    $('#log-close').addEventListener('click', closeLog);
+    $('#log-refresh').addEventListener('click', refreshLog);
+    $('#log-clear').addEventListener('click', function () {
+      if (!confirm('Delete all playback log entries for every speaker?')) return;
+      fetch('/api/playback-log?older_than_days=0', { method: 'DELETE' }).then(function (r) { return r.json(); }).then(function (d) {
+        toast('Cleared ' + d.removed + ' entr' + (d.removed === 1 ? 'y' : 'ies')); refreshLog();
+      }).catch(function () { toast('Failed to clear logs', true); });
+    });
+    logModal.addEventListener('click', function (e) { if (e.target === logModal) closeLog(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLog(); });
+
+    /* ---------- WiFi status + audio validation ---------- */
+    fetch('/api/wifi/status').then(function (r) { return r.json(); }).then(function (d) {
+      var text = $('#wifi-pill-text'), detail = $('#wifi-detail'), chip = $('#net-chip');
+      if (d.connection && d.connection !== '--') { text.textContent = 'Connected'; detail.textContent = d.connection; if (chip) chip.querySelector('span').textContent = 'Online'; }
+      else if (d.state && d.state !== 'unknown') { text.textContent = d.state; }
+      else { text.textContent = 'Unknown'; }
+    }).catch(function () { var t = $('#wifi-pill-text'); if (t) t.textContent = 'Unavailable'; });
+    fetch('/api/audio/validate').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (d && d.missing && d.missing.length) {
+        $('#audio-warning-text').textContent = 'Missing: ' + d.missing.join(', ') + '. Place them in the audio/ directory for the Adhan to play.';
+        $('#audio-warning').classList.remove('hidden');
+      }
+    }).catch(function () {});
+
+    /* ---------- disk space ----------
+       Warn below 10% (above the heartbeat's 5%/500MB floor) — a filling SD
+       card silently takes a unit dark even while the adhan still plays. */
+    var DISK_WARN_PCT = 10;
+    function formatBytes(n) { return n >= 1073741824 ? (n / 1073741824).toFixed(1) + ' GB' : Math.round(n / 1048576) + ' MB'; }
+    fetch('/api/status').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d || d.disk_free_pct == null || d.disk_free_pct >= DISK_WARN_PCT) return;
+      var free = d.disk_free_bytes != null ? formatBytes(d.disk_free_bytes) : 'very little space';
+      $('#disk-warning-text').textContent = 'Only ' + d.disk_free_pct + '% (' + free + ') free on the data volume. ' +
+        'Free up space soon — a full disk takes this unit offline even while the adhan still plays.';
+      $('#disk-warning').classList.remove('hidden');
+    }).catch(function () {});
+
+    /* ---------- init ---------- */
+    applyTheme();
+    showTab(prefs.tab);
+    app.classList.toggle('is-mobile', window.innerWidth < 760);
+  })();
+  </script>
+</div>
+</body>
+</html>

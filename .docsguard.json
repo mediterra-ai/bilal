@@ -1,0 +1,4 @@
+{
+  "allow": ["docs/DEPLOYMENT-RUNBOOK.md"],
+  "reason": "Mechanical bring-up playbook for the physical appliance, not strategy. It is the operator-facing counterpart to scripts/install.sh, scripts/self-update.sh, scripts/reset-password.sh and docker-compose.yml, and it is step-indexed against them (e.g. it documents the cgroup-memory flag that makes the compose memory: limits take effect, and the retrofit for units installed before v1.4.0). Whoever flashes a card is working inside this repo running those scripts, so the steps must sit next to them and version with them. Architecture, the DietPi migration plan, the Pi Zero 2W validation report and the local session notes were all moved to ~/dev/_vault/personal/bilal/."
+}

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bilâl – Login</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='minaret-100.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='minaret-100.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    .font-brand { font-family: 'Aref Ruqaa', serif; letter-spacing: .01em; }
+
+    .bil {
+      min-height: 100%; display: flex; align-items: center; justify-content: center;
+      padding: 24px; position: relative; overflow: hidden;
+      font-family: var(--font-body, system-ui, sans-serif);
+      color: var(--ink); background: var(--bg);
+    }
+    .bil .texture { position: absolute; inset: 0; z-index: 0; pointer-events: none; background-image: var(--pattern); background-size: var(--pattern-size, 64px 64px); opacity: var(--pattern-opacity, .05); }
+    .bil .card {
+      position: relative; z-index: 1; width: 100%; max-width: 360px;
+      background: var(--card); border: 1px solid var(--hair); border-radius: 20px;
+      padding: 32px 28px; box-shadow: 0 30px 70px -34px rgba(0,0,0,.45);
+    }
+    .bil .head { text-align: center; margin-bottom: 22px; }
+    .bil .head img { width: 60px; height: 60px; margin: 0 auto 8px; display: block; }
+    .bil .head .name { font-size: 42px; line-height: 1; color: var(--brand); font-weight: 700; }
+    .bil .head .tag { font-size: 13px; color: var(--muted); margin-top: 6px; }
+    .bil .flash { background: rgba(192,71,62,.12); border: 1px solid #c0473e; color: #c0473e; padding: 9px 12px; border-radius: 11px; font-size: 12.5px; margin-bottom: 14px; }
+    .bil .intro { font-size: 12.5px; color: var(--muted); margin: 0 0 14px; line-height: 1.5; }
+    .bil label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    .bil .inp { width: 100%; font: inherit; font-size: 14px; color: var(--ink); background: var(--chip); border: 1px solid var(--hair); border-radius: 11px; padding: 11px 12px; outline: none; transition: border-color .15s, box-shadow .15s; }
+    .bil .inp:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+    .bil .btn { width: 100%; margin-top: 18px; display: inline-flex; align-items: center; justify-content: center; padding: 12px; border-radius: 11px; font-size: 14px; font-weight: 700; background: var(--brand); color: var(--on-brand); border: 0; cursor: pointer; }
+    .bil .btn:hover { filter: brightness(1.05); }
+
+    .dir-sakina {
+      --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
+      --bg: #f3eee3; --ink: #2c352c; --muted: #8a8576; --brand: #2f6b46; --brand-soft: #e3ebe0;
+      --on-brand: #fdfbf4; --card: #fbf8f0; --hair: #e4ddcc; --chip: #f0eadc;
+      --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%232f6b46' stroke-width='1'%3E%3Cpath d='M18 0 L42 0 L60 18 L60 42 L42 60 L18 60 L0 42 L0 18 Z'/%3E%3Cpath d='M30 11 L41 19 L41 41 L30 49 L19 41 L19 19 Z'/%3E%3C/g%3E%3C/svg%3E");
+      --pattern-size: 60px 60px; --pattern-opacity: .05;
+    }
+    .dir-sakina .head .name { color: #244e35; }
+    .dir-sakina.dark {
+      --bg: #1b1813; --ink: #ece5d6; --muted: #9b9385; --brand: #66b487; --brand-soft: rgba(102,180,135,.14);
+      --on-brand: #14120c; --card: #25221a; --hair: #38342a; --chip: #2c2820;
+      --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23d7b46a' stroke-width='1'%3E%3Cpath d='M18 0 L42 0 L60 18 L60 42 L42 60 L18 60 L0 42 L0 18 Z'/%3E%3Cpath d='M30 11 L41 19 L41 41 L30 49 L19 41 L19 19 Z'/%3E%3C/g%3E%3C/svg%3E");
+      --pattern-opacity: .06;
+    }
+    .dir-sakina.dark { background: radial-gradient(140% 120% at 82% -18%, #221f16 0%, #1b1813 55%); }
+    .dir-sakina.dark .head .name { color: #79c79a; }
+
+    .dir-layl {
+      --font-body: "Outfit", system-ui, sans-serif;
+      --bg: #f1f4f2; --ink: #16201c; --muted: #748079; --brand: #218a64; --brand-soft: #e0efe8;
+      --on-brand: #ffffff; --card: #ffffff; --hair: #e4eae6; --chip: #eaf0ec;
+      --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23218a64' stroke-width='1'%3E%3Cpath d='M16 16 H48 V48 H16 Z'/%3E%3Cpath d='M32 8 L56 32 L32 56 L8 32 Z'/%3E%3Ccircle cx='32' cy='32' r='7'/%3E%3C/g%3E%3C/svg%3E");
+      --pattern-size: 64px 64px; --pattern-opacity: .05;
+    }
+    .dir-layl.dark {
+      --bg: #14171a; --ink: #e7ece9; --muted: #8a948f; --brand: #4cc59a; --brand-soft: rgba(76,197,154,.12);
+      --on-brand: #06140e; --card: #1b1f23; --hair: #2a3038; --chip: #232930;
+      --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%234cc59a' stroke-width='1'%3E%3Cpath d='M16 16 H48 V48 H16 Z'/%3E%3Cpath d='M32 8 L56 32 L32 56 L8 32 Z'/%3E%3Ccircle cx='32' cy='32' r='7'/%3E%3C/g%3E%3C/svg%3E");
+      --pattern-opacity: .055;
+    }
+    .dir-layl.dark { background: radial-gradient(140% 120% at 80% -20%, #1a2420 0%, #14171a 55%); }
+  </style>
+</head>
+<body>
+<div id="app" class="bil dir-sakina">
+<script>
+  /* match the dashboard's saved theme */
+  (function () {
+    var p; try { p = JSON.parse(localStorage.getItem('bilal-prefs-v1')) || {}; } catch (e) { p = {}; }
+    var el = document.getElementById('app');
+    el.classList.remove('dir-sakina', 'dir-layl', 'dark');
+    el.classList.add('dir-' + (p.palette === 'layl' ? 'layl' : 'sakina'));
+    if (p.mode === 'dark') el.classList.add('dark');
+  })();
+</script>
+  <div class="texture"></div>
+  <div class="card">
+    <div class="head">
+      <img src="{{ url_for('static', filename='minaret-100.png') }}" alt="Bilâl minaret">
+      <div class="font-brand name">Bilâl</div>
+      <div class="tag">Home Adhan System</div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for cat, msg in messages %}
+    <div class="flash">{{ msg }}</div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+      {% if first_time %}
+      <p class="intro">Welcome. Create a password to protect your dashboard.</p>
+      {% endif %}
+      <label for="password">Password</label>
+      <input id="password" class="inp" type="password" name="password" required minlength="8" autofocus>
+      <button type="submit" class="btn">{{ "Create Password" if first_time else "Login" }}</button>
+    </form>
+  </div>
+</div>
+</body>
+</html>
