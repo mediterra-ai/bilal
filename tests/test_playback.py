@@ -2,6 +2,7 @@
 
 import threading
 import time
+from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
@@ -23,9 +24,19 @@ def _make_device(name: str, *, status_after_wait=True):
     dev.set_volume = MagicMock()
     dev.disconnect = MagicMock()
     dev.media_controller = MagicMock()
-    dev.media_controller.play_media = MagicMock()
-    dev.media_controller.block_until_active = MagicMock()
+    def load(content_id, *_args, **_kwargs):
+        listener = dev.media_controller.register_status_listener.call_args.args[0]
+        listener.new_media_status(_media_status(content_id))
+
+    dev.media_controller.play_media.side_effect = load
     return dev
+
+
+def _media_status(content_id, *, session=1, state="PLAYING", position=0.5, reason=None, duration=None):
+    return SimpleNamespace(
+        content_id=content_id, media_session_id=session, player_state=state,
+        current_time=position, idle_reason=reason, duration=duration,
+    )
 
 
 class TestPlayOnceTimeout:
@@ -61,7 +72,7 @@ class TestPlayOnAllTimeout:
 
         def _hang(*args, **kwargs):
             block.wait(timeout=10)  # released by the test at the end
-            return True
+            return MagicMock()
 
         monkeypatch.setattr(discovery, "play_on_chromecast", _hang)
 
@@ -104,7 +115,7 @@ class TestPlayOnAllTimeout:
             # the bug-report screenshot was reading as a 3 AM "OK".
             time.sleep(2)
             late_done.set()
-            return True
+            return MagicMock()
 
         monkeypatch.setattr(discovery, "play_on_chromecast", _late_success)
 
@@ -144,7 +155,7 @@ class TestPlayOnAllTimeout:
 
         def _hang(*args, **kwargs):
             block.wait(timeout=10)
-            return True
+            return MagicMock()
 
         monkeypatch.setattr(discovery, "play_on_chromecast", _hang)
 
@@ -158,19 +169,32 @@ class TestPlayOnAllTimeout:
         # the disconnect loop, but reject anything that smells like N*1s.
         assert elapsed < 2.5, f"play_on_all took {elapsed:.2f}s — deadline is compounding"
 
-    def test_fast_speaker_still_returns_ok(self, monkeypatch):
-        """Sanity check: the abandon logic must not break the happy path."""
+    def test_playback_connections_stay_open_until_receiver_finishes(self):
         dev = _make_device("Fast")
+        dev.cast_info.cast_type = "audio"
+        done = threading.Event()
+        reported = []
 
         def on_result(name, ok, elapsed, error):
-            pass
+            reported.append((name, ok, error))
+            done.set()
 
         results = discovery.play_on_all(
-            {"Fast": dev}, ["Fast"], "http://x/a.mp3",
-            on_result=on_result,
+            {"Fast": dev}, ["Fast"], "http://x/a.mp3", on_result=on_result,
         )
+
         assert results == {"Fast": True}
+        assert not done.is_set()
         dev.disconnect.assert_not_called()
+
+        controller = dev.media_controller
+        content_id = controller.play_media.call_args.args[0]
+        listener = controller.register_status_listener.call_args.args[0]
+        listener.new_media_status(_media_status(content_id, state="IDLE", position=12, reason="FINISHED"))
+
+        assert done.wait(timeout=2)
+        assert reported == [("Fast", True, None)]
+        dev.disconnect.assert_called_once()
 
 
 class TestPlayOnChromecastRetriesTimeout:
@@ -179,19 +203,20 @@ class TestPlayOnChromecastRetriesTimeout:
         the bug pattern was a stuck device.wait() with no recovery path."""
         dev = _make_device("Flaky")
         calls = []
+        playback = MagicMock()
 
         def _play_once(device, *args, **kwargs):
             calls.append(1)
             if len(calls) == 1:
                 raise TimeoutError("wait timed out")
-            return True
+            return playback
 
         monkeypatch.setattr(discovery, "_play_once", _play_once)
         # Shrink the retry sleep so the test isn't slow
         monkeypatch.setattr(discovery.time, "sleep", lambda *_: None)
 
-        ok = discovery.play_on_chromecast(dev, "http://x/a.mp3")
-        assert ok is True
+        result = discovery.play_on_chromecast(dev, "http://x/a.mp3")
+        assert result is playback
         assert len(calls) == 2
 
 
@@ -230,8 +255,8 @@ class TestWakeSettle:
         dev.cast_info.cast_type = "cast"  # Nest Hub / Chromecast
         discovery._play_once(dev, "http://x/a.mp3", "audio/mpeg", 0.5)
         assert discovery.DISPLAY_WAKE_SETTLE_SECONDS in slept
-        # And it happens BEFORE play_media, not after.
         dev.media_controller.play_media.assert_called_once()
+        assert dev.media_controller.play_media.call_args.kwargs["stream_type"] == "BUFFERED"
 
     def test_audio_speaker_takes_no_settle_penalty(self, monkeypatch):
         slept = self._capture_sleeps(monkeypatch)
@@ -267,7 +292,7 @@ class TestPlayOnSpeakersReleasesConnections:
             "speakers": {"Office": {"enabled": True}},
         }
 
-    def test_disconnects_after_successful_play(self, monkeypatch):
+    def test_transfers_connections_to_playback_workers(self, monkeypatch):
         import adhan_scheduler as sch
 
         dev = _make_device("Office")
@@ -277,7 +302,7 @@ class TestPlayOnSpeakersReleasesConnections:
         monkeypatch.setattr(sch.heartbeat, "ping_success", lambda *a, **k: None)
 
         sch._play_on_speakers("http://x/a.mp3", self._config(), "Test", "Dhuhr")
-        dev.disconnect.assert_called_once()
+        dev.disconnect.assert_not_called()
 
     def test_disconnects_even_when_play_raises(self, monkeypatch):
         import adhan_scheduler as sch
@@ -317,3 +342,88 @@ def test_scheduled_bluetooth_can_play_without_a_lan_route(monkeypatch, tmp_path)
 
     bridge.assert_called_once_with("play", address=speaker["address"], filename=path.name, volume=0.3)
     assert record.call_args.kwargs["ok"] is True
+
+
+def test_cast_requires_progress_from_the_requested_recording(monkeypatch):
+    import cast_playback
+
+    monkeypatch.setattr(cast_playback, "START_SECONDS", 0)
+    device = _make_device("Speaker")
+    device.cast_info.cast_type = "audio"
+    controller = device.media_controller
+
+    def load(content_id, *_args, **_kwargs):
+        listener = controller.register_status_listener.call_args.args[0]
+        listener.new_media_status(_media_status("old recording", position=75))
+        listener.new_media_status(_media_status(content_id, state="BUFFERING", position=0))
+        listener.new_media_status(_media_status(content_id, state="PLAYING", position=0))
+
+    controller.play_media.side_effect = load
+
+    with pytest.raises(cast_playback.CastStartError, match="cast_start_timeout"):
+        discovery.play_on_chromecast(device, "http://x/a.mp3")
+    controller.play_media.assert_called_once()
+
+
+@pytest.mark.parametrize(("reason", "expected"), [
+    ("FINISHED", "cast_finished_early"),
+    ("CANCELLED", "cast_cancelled"),
+    ("INTERRUPTED", "cast_interrupted"),
+    ("ERROR", "cast_media_error"),
+])
+def test_cast_records_a_truncated_recording_as_failed(reason, expected):
+    device = _make_device("Speaker")
+    device.cast_info.cast_type = "audio"
+    controller = device.media_controller
+    done = threading.Event()
+    reported = []
+
+    def on_result(name, ok, elapsed, error):
+        reported.append((name, ok, error))
+        done.set()
+
+    started = discovery.play_on_all(
+        {"Speaker": device}, ["Speaker"], "http://x/asr.mp3", on_result=on_result,
+    )
+    assert started == {"Speaker": True}
+
+    content_id = controller.play_media.call_args.args[0]
+    listener = controller.register_status_listener.call_args.args[0]
+    listener.new_media_status(_media_status(
+        content_id, state="IDLE", position=10, reason=reason, duration=214,
+    ))
+
+    assert done.wait(timeout=2)
+    assert reported == [("Speaker", False, expected)]
+    device.disconnect.assert_called_once()
+    controller.play_media.assert_called_once()
+
+
+def test_discovery_remains_active_until_all_connections_close():
+    browser = MagicMock()
+    devices = {name: _make_device(name) for name in ("Main", "Upstairs")}
+    discovery._keep_browser(browser, list(devices.values()))
+
+    discovery.disconnect_all({"Main": devices["Main"]})
+    browser.stop_discovery.assert_not_called()
+    discovery.disconnect_all({"Upstairs": devices["Upstairs"]})
+    browser.stop_discovery.assert_called_once()
+
+
+def test_default_receiver_can_acknowledge_load_as_idle_before_starting():
+    device = _make_device("Office speaker")
+    device.cast_info.cast_type = "audio"
+    controller = device.media_controller
+
+    def load(content_id, *_args, **_kwargs):
+        listener = controller.register_status_listener.call_args.args[0]
+        listener.new_media_status(_media_status(content_id, state="IDLE", position=0))
+        listener.new_media_status(_media_status(content_id, state="BUFFERING", position=0))
+        listener.new_media_status(_media_status(content_id, position=1))
+
+    controller.play_media.side_effect = load
+    result = discovery.play_on_chromecast(device, "http://x/asr.mp3")
+
+    assert result.position == 1
+    assert result.error is None
+    controller.play_media.assert_called_once()

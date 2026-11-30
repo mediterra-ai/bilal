@@ -6,8 +6,12 @@ import socket
 import time
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from urllib.parse import urlsplit, urlunsplit
+from uuid import uuid4
 
 import pychromecast
+
+from cast_playback import CastPlayback, CastStartError
 
 logger = logging.getLogger(__name__)
 
@@ -77,12 +81,43 @@ def discover_chromecasts(timeout: int = 10, use_cache: bool = True) -> dict[str,
     return devices
 
 
+class _BrowserLease:
+    def __init__(self, browser, count):
+        self.browser = browser
+        self.count = count
+        self.lock = threading.Lock()
+
+    def release(self):
+        with self.lock:
+            self.count -= 1
+            if self.count == 0:
+                self.browser.stop_discovery()
+
+
+def _keep_browser(browser, devices):
+    if not browser:
+        return
+    if not devices:
+        browser.stop_discovery()
+        return
+    lease = _BrowserLease(browser, len(devices))
+    for device in devices:
+        device._bilal_browser_lease = lease
+
+
 def _safe_disconnect(device: pychromecast.Chromecast) -> None:
-    """Close a Chromecast connection without blocking or raising."""
+    """Close a Chromecast connection and release its discovery lease."""
     try:
         device.disconnect(timeout=0)
     except Exception:
         pass
+    lease = getattr(device, "_bilal_browser_lease", None)
+    if isinstance(lease, _BrowserLease):
+        device._bilal_browser_lease = None
+        try:
+            lease.release()
+        except Exception:
+            logger.debug("Could not stop Chromecast discovery", exc_info=True)
 
 
 def disconnect_all(devices: dict) -> None:
@@ -129,14 +164,15 @@ def connect_by_host(
 
     Returns a Chromecast object on success, None on failure or identity mismatch.
     """
+    casts = []
+    browser = None
+    retained = None
     try:
         casts, browser = pychromecast.get_listed_chromecasts(
             friendly_names=None,
             known_hosts=[host],
             timeout=timeout,
         )
-        if browser:
-            browser.stop_discovery()
         if not casts:
             return None
         cc = casts[0]
@@ -148,7 +184,6 @@ def connect_by_host(
                     "Saved host %s:%d serves uuid %s (wanted %s) — treating as moved",
                     host, port, got, expected_uuid,
                 )
-                _safe_disconnect(cc)
                 return None
         elif expected_name is not None and cc.cast_info.friendly_name != expected_name:
             logger.info(
@@ -157,9 +192,18 @@ def connect_by_host(
             )
             _safe_disconnect(cc)
             return None
+        retained = cc
         return cc
     except Exception as exc:
         logger.debug("Direct connect to %s:%d failed: %s", host, port, exc)
+    finally:
+        for device in casts:
+            if device is not retained:
+                _safe_disconnect(device)
+        try:
+            _keep_browser(browser, [retained] if retained is not None else [])
+        except Exception:
+            logger.debug("Could not release Chromecast discovery", exc_info=True)
     return None
 
 
@@ -288,11 +332,10 @@ def find_speakers_by_name(
                 target, getattr(info, "host", None), getattr(info, "port", None),
             )
     finally:
-        if browser:
-            try:
-                browser.stop_discovery()
-            except Exception:
-                pass
+        try:
+            _keep_browser(browser, list(found.values()))
+        except Exception:
+            logger.debug("Could not release Chromecast discovery", exc_info=True)
     return found
 
 
@@ -423,7 +466,7 @@ def _play_once(
     media_url: str,
     content_type: str,
     volume: float,
-) -> bool:
+) -> CastPlayback:
     device.wait(timeout=CAST_WAIT_TIMEOUT_SECONDS)
     if device.status is None:
         # wait() returns silently after timeout; status stays None when the
@@ -441,10 +484,23 @@ def _play_once(
     settle = _settle_seconds(device)
     if settle:
         time.sleep(settle)
-    mc = device.media_controller
-    mc.play_media(media_url, content_type)
-    mc.block_until_active(timeout=30)
-    return True
+    controller = device.media_controller
+    url = urlsplit(media_url)
+    query = "&".join(filter(None, (url.query, f"cast_session={uuid4().hex}")))
+    content_id = urlunsplit(url._replace(query=query))
+    playback = CastPlayback(controller, content_id)
+    try:
+        controller.play_media(content_id, content_type, stream_type="BUFFERED",
+                              callback_function=playback.load_response)
+        playback.wait_for_start()
+    except CastStartError:
+        playback.close()
+        raise
+    except Exception as exc:
+        playback.close()
+        # LOAD may already have reached the speaker. Avoid replaying ambiguously started audio.
+        raise CastStartError("cast_load_unconfirmed") from exc
+    return playback
 
 
 def play_on_chromecast(
@@ -453,40 +509,19 @@ def play_on_chromecast(
     content_type: str = "audio/mpeg",
     volume: float = 0.5,
     retries: int = 1,
-) -> bool:
-    """Cast an audio file to a single Chromecast device with one automatic retry.
-
-    Transient TCP hiccups, brief device unreachability, and Google group-mesh
-    syncs produce flaky first attempts; the retry is cheap insurance against
-    a completely missed adhan.
-    """
-    name = device.cast_info.friendly_name
-    last_exc: Exception | None = None
+) -> CastPlayback:
+    """Start a Cast session and retry only failures known to precede playback."""
     for attempt in range(retries + 1):
         try:
-            _play_once(device, media_url, content_type, volume)
-            if attempt > 0:
-                logger.info("Playing on %s (succeeded on retry %d)", name, attempt)
-            else:
-                logger.info("Playing on %s", name)
-            return True
-        except pychromecast.error.PyChromecastError as exc:
-            last_exc = exc
-            logger.warning(
-                "Chromecast error on %s (attempt %d/%d): %s",
-                name, attempt + 1, retries + 1, exc,
-            )
-        except (OSError, ConnectionError, TimeoutError) as exc:
-            last_exc = exc
-            logger.warning(
-                "Network error on %s (attempt %d/%d): %s",
-                name, attempt + 1, retries + 1, exc,
-            )
-        if attempt < retries:
-            time.sleep(3)
-
-    logger.error("%s FAILED after %d attempt(s): %s", name, retries + 1, last_exc)
-    return False
+            return _play_once(device, media_url, content_type, volume)
+        except CastStartError as exc:
+            if not exc.retryable or attempt == retries:
+                raise
+        except (OSError, pychromecast.error.PyChromecastError) as exc:
+            if attempt == retries:
+                raise CastStartError("cast_connection_failed") from exc
+        logger.info("Retrying Cast startup on %s", device.cast_info.friendly_name)
+        time.sleep(3)
 
 
 def play_on_all(
@@ -495,109 +530,84 @@ def play_on_all(
     media_url: str,
     volume: float = 0.5,
     speaker_volumes: dict[str, float] | None = None,
-    on_result: "callable | None" = None,
+    on_result=None,
+    *,
+    retries: int = 1,
 ) -> dict[str, bool]:
-    """Play audio on all enabled speakers in parallel.
+    """Own the Cast connections and report completion asynchronously."""
+    condition = threading.Condition()
+    results = {}
+    abandoned = set()
+    deadline = time.monotonic() + PLAY_DEADLINE_SECONDS
 
-    Args:
-        devices: All discovered devices.
-        enabled_names: Friendly names of speakers that should play.
-        media_url: HTTP URL to the audio file.
-        volume: Default playback volume (used when no per-speaker override).
-        speaker_volumes: Optional per-speaker volume overrides.
-        on_result: Optional callback ``fn(name, ok, elapsed_seconds, error)``
-            invoked once per speaker so callers can record per-device metrics
-            without waiting for the whole fan-out.
-
-    Returns a dict of device_name -> success.
-    """
-    results: dict[str, bool] = {}
-    missing = [n for n in enabled_names if n not in devices]
-    for name in missing:
-        logger.warning("Speaker '%s' not found on network", name)
-        results[name] = False
-        if on_result is not None:
-            try:
-                on_result(name, False, 0.0, "not_found")
-            except Exception:
-                logger.exception("on_result callback raised")
-
-    present = [n for n in enabled_names if n in devices]
-    if not present:
-        return results
-
-    threads: list[threading.Thread] = []
-    thread_results: dict[str, bool] = {}
-    abandoned: set[str] = set()
-    lock = threading.Lock()
-
-    def _play(name: str) -> None:
-        vol = speaker_volumes.get(name, volume) if speaker_volumes else volume
-        t0 = time.time()
-        error: str | None = None
-        try:
-            ok = play_on_chromecast(devices[name], media_url, volume=vol)
-        except Exception as exc:
-            ok = False
-            error = str(exc)
-            logger.exception("Unexpected error playing on %s", name)
-        elapsed = time.time() - t0
-        with lock:
-            if name in abandoned:
-                # Parent already logged a timeout and disconnected the cast for
-                # this speaker.  Logging again would produce a phantom "OK"
-                # entry hours after the fact when the underlying pychromecast
-                # call finally unblocks — exactly the 3 AM mass-replay we're
-                # trying to kill.
-                logger.warning(
-                    "  %s completed %.1fs after the %ds deadline (ok=%s); "
-                    "discarding result",
-                    name, elapsed, PLAY_DEADLINE_SECONDS, ok,
-                )
-                return
-            thread_results[name] = ok
-        if ok:
-            logger.info("  %s responded in %.1fs", name, elapsed)
+    def report(name, started, error):
+        elapsed = time.monotonic() - started
+        if error:
+            logger.warning("Cast on %s ended after %.1fs: %s", name, elapsed, error)
         else:
-            logger.error("  %s FAILED after %.1fs", name, elapsed)
+            logger.info("Cast on %s finished after %.1fs", name, elapsed)
         if on_result is not None:
             try:
-                on_result(name, ok, elapsed, error)
+                on_result(name, error is None, elapsed, error)
             except Exception:
-                logger.exception("on_result callback raised")
+                logger.exception("Failed to record Cast result for %s", name)
 
-    for name in present:
-        t = threading.Thread(target=_play, args=(name,), daemon=True)
-        threads.append(t)
-        t.start()
-
-    # Single absolute deadline rather than a per-thread join(timeout=45):
-    # the latter compounds to N*45s in the worst case, which is what kept
-    # daemon threads alive long enough to fire at 3 AM.
-    deadline = time.time() + PLAY_DEADLINE_SECONDS
-    for t in threads:
-        remaining = max(0.0, deadline - time.time())
-        t.join(timeout=remaining)
-
-    for name in present:
-        with lock:
-            if name in thread_results:
-                continue
-            abandoned.add(name)
-        logger.error("  %s TIMED OUT (no response in %ds)", name, PLAY_DEADLINE_SECONDS)
-        # Disconnecting closes the socket the worker is blocked on, so
-        # pychromecast errors out instead of completing the cast later.
-        # ``timeout=0`` avoids blocking this thread on the disconnect itself.
+    def worker(name, device):
+        started = time.monotonic()
+        playback = None
+        error = None
         try:
-            devices[name].disconnect(timeout=0)
+            target_volume = (speaker_volumes or {}).get(name, volume)
+            playback = play_on_chromecast(device, media_url, volume=target_volume, retries=retries)
+        except CastStartError as exc:
+            error = str(exc)
         except Exception:
-            logger.exception("Failed to disconnect %s after timeout", name)
-        thread_results[name] = False
-        if on_result is not None:
-            try:
-                on_result(name, False, float(PLAY_DEADLINE_SECONDS), "timeout")
-            except Exception:
-                logger.exception("on_result callback raised")
+            logger.exception("Unable to start Cast on %s", name)
+            error = "cast_connection_failed"
 
-    results.update(thread_results)
+        with condition:
+            if name in abandoned:
+                if playback:
+                    playback.close()
+                return
+            results[name] = error is None
+            condition.notify_all()
+
+        try:
+            if playback:
+                error = playback.wait_for_finish()
+        except Exception:
+            logger.exception("Unable to track Cast playback on %s", name)
+            error = "cast_status_unavailable"
+        finally:
+            if playback:
+                playback.close()
+            _safe_disconnect(device)
+        if playback and error:
+            logger.info(
+                "Last Cast position for %s: %.1fs of %s",
+                name, playback.position, f"{playback.duration:.1f}s" if playback.duration else "unknown duration",
+            )
+        report(name, started, error)
+
+    for name, device in devices.items():
+        if name not in enabled_names:
+            _safe_disconnect(device)
+    for name in enabled_names:
+        if name not in devices:
+            with condition:
+                results[name] = False
+            report(name, time.monotonic(), "not_found")
+            continue
+        threading.Thread(target=worker, args=(name, devices[name]), daemon=True).start()
+
+    with condition:
+        condition.wait_for(lambda: len(results) == len(enabled_names),
+                           timeout=max(0, deadline - time.monotonic()))
+        abandoned.update(name for name in enabled_names if name not in results)
+        results.update(dict.fromkeys(abandoned, False))
+
+    for name in abandoned:
+        _safe_disconnect(devices[name])
+        report(name, deadline - PLAY_DEADLINE_SECONDS, "timeout")
     return results

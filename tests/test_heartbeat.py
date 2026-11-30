@@ -90,8 +90,12 @@ class TestPlaybackHeartbeatWiring:
     def test_pings_on_successful_playback(self, monkeypatch):
         monkeypatch.setattr(sched, "_resolve_devices",
                             lambda speakers, enabled, prayer: {"Living Room": object()})
-        monkeypatch.setattr(sched, "play_on_all",
-                            lambda devices, enabled, *a, **k: {"Living Room": True})
+        def finished(_devices, _enabled, *_args, on_result, **_kwargs):
+            on_result("Living Room", True, 200.0, None)
+            return {"Living Room": True}
+
+        monkeypatch.setattr(sched, "play_on_all", finished)
+        monkeypatch.setattr(sched.playback_log, "record", lambda **_: None)
         pinged = {"n": 0}
         monkeypatch.setattr(sched.heartbeat, "ping_success",
                             lambda: pinged.__setitem__("n", pinged["n"] + 1))

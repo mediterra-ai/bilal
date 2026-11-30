@@ -855,7 +855,7 @@ def api_test_speaker():
     """Play a short test on a specific speaker."""
     import socket
 
-    from discovery import connect_by_host, play_on_chromecast
+    from discovery import connect_by_host, find_speakers_by_name, play_on_all
 
     data = request.get_json(silent=True) or {}
     speaker_name = data.get("speaker", "")
@@ -883,23 +883,34 @@ def api_test_speaker():
     web_port = os.getenv("WEB_PORT", "5000")
     media_url = f"http://{local_ip}:{web_port}/audio/{audio_file}"
 
-    # Try direct connect by saved host/port first (fast), fall back to mDNS
+    target_uuid = speaker_info.get("uuid") if speaker_info.get("match_by", "device") == "device" else None
     device = None
     host = speaker_info.get("host")
     if host:
-        device = connect_by_host(host, speaker_info.get("port", 8009), timeout=10)
+        device = connect_by_host(
+            host, speaker_info.get("port", 8009), timeout=10,
+            expected_name=speaker_name, expected_uuid=target_uuid,
+        )
     if not device:
-        devices = discover_chromecasts(timeout=10, use_cache=False)
-        device = devices.get(speaker_name)
+        device = find_speakers_by_name(
+            [speaker_name], timeout=10, identities={speaker_name: speaker_info},
+        ).get(speaker_name)
+    if not device:
+        return jsonify({"error": f"Speaker '{speaker_name}' not found"}), 404
 
-    if device:
-        vol = speaker_info.get("volume", config.get("volume", 0.5))
-        # One extra retry vs. the scheduled path: the Test button is the cold-
-        # start case (no pre-warm), and a groggy Nest Hub display sometimes needs
-        # a second go even with the wake-settle. It's manual, so latency is fine.
-        ok = play_on_chromecast(device, media_url, volume=vol, retries=2)
-        return jsonify({"status": "ok" if ok else "failed"})
-    return jsonify({"error": f"Speaker '{speaker_name}' not found"}), 404
+    def record_result(name, ok, elapsed, error):
+        playback_log.record(
+            event="test", prayer=None, speaker=name, ok=ok,
+            elapsed_seconds=elapsed, error=error, verified_completion=ok,
+        )
+
+    volume = speaker_info.get("volume")
+    started = play_on_all(
+        {speaker_name: device}, [speaker_name], media_url,
+        volume=config.get("volume", 0.5) if volume is None else volume,
+        retries=2, on_result=record_result,
+    )[speaker_name]
+    return jsonify(status="started" if started else "failed"), 202 if started else 502
 
 
 @app.route("/api/prayer-times", methods=["GET"])

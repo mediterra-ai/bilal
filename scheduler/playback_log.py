@@ -1,27 +1,28 @@
 """Per-device playback log — append-only JSONL with age-based retention.
 
-Every adhan/iqamah attempt writes one line per speaker:
+Each playback attempt writes one line per speaker:
 
     {"ts": "2026-04-20T05:30:02.113+00:00",
-     "event": "adhan" | "iqamah" | "friday_sela",
+     "event": "adhan" | "iqamah" | "friday_sela" | "test",
      "prayer": "Fajr",
      "speaker": "Downstairs display",
      "ok": true,
      "elapsed_ms": 2341,
      "error": null}
 
-Writes are serialised through a process-local lock.  The file is pruned in
+Writes and pruning share a lock across the web and scheduler processes.  The file is pruned in
 place on every write (cheap: one pass over the file) so it never grows
 beyond ``RETENTION_DAYS``.  Dashboard queries read the same file and filter.
 """
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 import datetime
+import fcntl
 import json
 import logging
 import os
-import threading
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -32,7 +33,12 @@ RETENTION_DAYS = 7
 # (unlikely but cheap insurance).
 MAX_LINES = 5000
 
-_write_lock = threading.Lock()
+@contextmanager
+def _write_lock():
+    LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with LOG_FILE.with_name(LOG_FILE.name + ".lock").open("ab") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
 
 
 def _now_iso() -> str:
@@ -104,12 +110,13 @@ def record(
     ok: bool,
     elapsed_seconds: float,
     error: str | None = None,
+    *,
+    verified_completion: bool = False,
 ) -> None:
     """Append one entry to the playback log.
 
-    ``event`` is one of ``"adhan" | "iqamah" | "friday_sela"``.  ``prayer``
-    may be None for events that aren't tied to a specific prayer (though
-    today all three are).
+    ``event`` identifies a scheduled playback or a manual test.  ``prayer``
+    may be None for a manual test.
     """
     entry = {
         "ts": _now_iso(),
@@ -120,17 +127,17 @@ def record(
         "elapsed_ms": int(round(elapsed_seconds * 1000)),
         "error": error,
     }
+    if verified_completion and ok:
+        entry["verified_completion"] = True
     line = json.dumps(entry, ensure_ascii=False)
     cutoff = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=RETENTION_DAYS)
-    with _write_lock:
-        try:
-            LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with _write_lock():
             with LOG_FILE.open("a", encoding="utf-8") as f:
                 f.write(line + "\n")
-        except OSError as exc:
-            logger.warning("playback_log: cannot append: %s", exc)
-            return
-        _prune_file_locked(cutoff)
+            _prune_file_locked(cutoff)
+    except OSError as exc:
+        logger.warning("playback_log: cannot append: %s", exc)
 
 
 def query(
@@ -173,14 +180,14 @@ def query(
 
 
 def last_success(within_days: int = RETENTION_DAYS) -> str | None:
-    """Return the ISO timestamp of the most recent successful playback, or None.
+    """Return the ISO timestamp of the most recent successful scheduled playback.
 
     A staleness signal for fleet health: a unit that hasn't logged a success
     recently is either wedged or not reaching its speakers.  ``query`` returns
     newest-first, so the first ``ok`` entry is the most recent success.
     """
     for entry in query(limit=500, days=within_days):
-        if entry.get("ok"):
+        if entry.get("ok") and entry.get("event") != "test":
             return entry.get("ts")
     return None
 
@@ -190,16 +197,13 @@ def purge(older_than_days: int = RETENTION_DAYS) -> int:
     if not LOG_FILE.exists():
         return 0
     cutoff = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=older_than_days)
-    with _write_lock:
-        try:
+    try:
+        with _write_lock():
             with LOG_FILE.open("r", encoding="utf-8") as f:
                 before = sum(1 for line in f if line.strip())
-        except OSError:
-            return 0
-        _prune_file_locked(cutoff)
-        try:
+            _prune_file_locked(cutoff)
             with LOG_FILE.open("r", encoding="utf-8") as f:
                 after = sum(1 for line in f if line.strip())
-        except OSError:
-            return 0
+    except OSError:
+        return 0
     return max(0, before - after)

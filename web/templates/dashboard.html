@@ -294,7 +294,8 @@
     .bil .logrow .st { margin-left: auto; font-weight: 600; }
     .bil .logrow .st.ok { color: var(--brand); }
     .bil .logrow .st.fail { color: #d9534f; }
-    .bil .logrow .el { color: var(--muted); font-size: 11px; width: 58px; text-align: right; }
+    .bil .logrow .el { color: var(--muted); font-size: 11px; min-width: 42px; text-align: right; }
+    .bil .logrow .reason { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
     .bil .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
     .bil .dot.ok { background: var(--brand); }
     .bil .dot.fail { background: #d9534f; }
@@ -1199,7 +1200,7 @@
         var name = btn.dataset.speaker;
         toast('Testing on ' + name + '…');
         postJSON('/api/test-speaker', { speaker: name }).then(function (r) {
-          toast(r.ok ? 'Playing on ' + name : 'Test failed for ' + name, !r.ok);
+          toast(r.ok ? 'Playback started on ' + name + '. Check playback history for the result.' : 'Test failed for ' + name, !r.ok);
         }).catch(function () { toast('Test failed for ' + name, true); });
       });
     });
@@ -1354,8 +1355,26 @@
       catch (e) { when.textContent = entry.ts || ''; }
       row.appendChild(when);
       var ev = document.createElement('span'); ev.className = 'ev'; ev.textContent = entry.prayer ? (entry.event + ' ' + entry.prayer) : entry.event; row.appendChild(ev);
-      var st = document.createElement('span'); st.className = 'st ' + (entry.ok ? 'ok' : 'fail'); st.textContent = entry.ok ? 'OK' : 'FAIL'; row.appendChild(st);
-      if (typeof entry.elapsed_ms !== 'undefined') { var el = document.createElement('span'); el.className = 'el'; el.textContent = entry.elapsed_ms + ' ms'; row.appendChild(el); }
+      var st = document.createElement('span'); st.className = 'st ' + (entry.ok ? 'ok' : 'fail');
+      st.textContent = entry.ok ? (entry.verified_completion ? 'Finished' : 'Started') : 'Failed';
+      row.appendChild(st);
+      if (entry.error) {
+        var error = document.createElement('span');
+        error.className = 'reason';
+        error.textContent = {
+          cast_cancelled: 'Stopped by a sender', cast_interrupted: 'Replaced by another cast',
+          cast_media_error: 'Receiver media error', cast_stopped: 'Receiver stopped',
+          cast_finished_early: 'Ended early', cast_stalled: 'Audio stopped advancing',
+          cast_disconnected: 'Lost Cast connection', cast_start_timeout: 'Playback did not start',
+          cast_completion_timeout: 'Completion not confirmed'
+        }[entry.error] || entry.error;
+        row.appendChild(error);
+      }
+      if (typeof entry.elapsed_ms !== 'undefined') {
+        var el = document.createElement('span'); el.className = 'el';
+        el.textContent = (entry.elapsed_ms / 1000).toFixed(1) + ' s';
+        row.appendChild(el);
+      }
       return row;
     }
     $$('.logs-btn').forEach(function (btn) { btn.addEventListener('click', function () { openLog(btn.dataset.speaker); }); });

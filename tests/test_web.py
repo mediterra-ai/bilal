@@ -190,7 +190,7 @@ class TestSpeakers:
         config_data = logged_in_client.get("/api/config").get_json()
         assert config_data["speakers"]["Living Room"]["enabled"] is False
 
-    @patch("app.discover_chromecasts")
+    @patch("discovery.find_speakers_by_name")
     def test_test_speaker_not_found_returns_404(self, mock_discover, logged_in_client):
         mock_discover.return_value = {}
         resp = logged_in_client.post(
