@@ -152,3 +152,10 @@ class TestHttpSurface:
 
     def test_requires_auth(self, app_client):
         assert app_client.get("/api/playback-log").status_code == 302
+
+
+def test_manual_cast_result_does_not_satisfy_scheduled_playback_health(log_dir):
+    playback_log.record("test", None, "Display", True, 30.0, verified_completion=True)
+
+    assert playback_log.query()[0]["verified_completion"] is True
+    assert playback_log.last_success() is None

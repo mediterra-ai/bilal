@@ -490,39 +490,38 @@ def _play_on_speakers(
     try:
         devices = _resolve_devices(speakers, enabled, prayer_name)
 
-        def _log_result(name: str, ok: bool, elapsed: float, error: str | None) -> None:
-            try:
-                playback_log.record(
-                    event=event_type,
-                    prayer=prayer_name,
-                    speaker=name,
-                    ok=ok,
-                    elapsed_seconds=elapsed,
-                    error=error,
-                )
-            except Exception:
-                logger.exception("Failed to record playback log entry")
+        heartbeat_lock = threading.Lock()
+        heartbeat_sent = False
 
-        results = play_on_all(
+        def _log_result(name: str, ok: bool, elapsed: float, error: str | None) -> None:
+            nonlocal heartbeat_sent
+            playback_log.record(
+                event=event_type,
+                prayer=prayer_name,
+                speaker=name,
+                ok=ok,
+                elapsed_seconds=elapsed,
+                error=error,
+                verified_completion=ok,
+            )
+            if ok:
+                with heartbeat_lock:
+                    if not heartbeat_sent:
+                        heartbeat_sent = True
+                        heartbeat.ping_success()
+
+        play_on_all(
             devices, enabled, media_url,
             volume=volume,
             speaker_volumes=speaker_volumes or None,
             on_result=_log_result,
         )
-        for name, ok in results.items():
-            logger.info("  %s -> %s", name, "success" if ok else "FAILED")
-        # Heartbeat: a successful playback proves the unit is alive AND reaching
-        # its speakers. Pinging only on success is what lets the dead-man's
-        # switch catch a wedged process as well as unreachable speakers.
-        if any(results.values()):
-            heartbeat.ping_success()
+        # The playback workers own the connections until each receiver finishes.
+        devices = {}
     except Exception as exc:
         logger.error("%s Chromecast playback error: %s", event_label, exc)
     finally:
-        # Release every connection opened for this playback.  Holding them keeps
-        # pychromecast worker threads alive long after the adhan; when one later
-        # loses its (already-stopped) mDNS browser it spins in a reconnect loop
-        # that floods the logs — the storm that filled a Pi's disk to 100%.
+        # Release connections that were never handed to a playback worker.
         disconnect_all(devices)
 
 
