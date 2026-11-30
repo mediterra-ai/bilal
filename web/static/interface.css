@@ -172,3 +172,44 @@
 .bil .dua-speaker-setting p { margin: 0; }
 .bil [aria-labelledby="ezan-dua-heading"] audio { width: 100%; max-width: 340px; margin-top: 12px; }
 .bil .sw:disabled { cursor: default; opacity: .6; }
+
+.bil .language-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.bil.login .language-picker { margin-block-end: 22px; }
+.bil.login .language-controls .btn { margin: 0; width: auto; padding-inline: 12px; }
+html[dir="rtl"] .bil { --font-body: system-ui, sans-serif; }
+.bil[data-localized] .btn { white-space: normal; text-align: center; }
+.bil[data-localized] .linkbtn { white-space: normal; text-align: start; max-inline-size: 100%; }
+.bil[data-localized] .seg { flex-wrap: wrap; max-inline-size: 100%; }
+.bil[data-localized] .hero-sub { white-space: normal; }
+.bil[data-localized] .call-row .btn { min-width: 0; }
+.bil[data-localized] .swatch-desc { overflow-wrap: anywhere; }
+
+@media (max-width: 380px) {
+  .bil[data-localized] .language-controls { grid-template-columns: 1fr; }
+  .bil[data-localized] .botbar .bt { line-height: 1.1; overflow-wrap: anywhere; }
+}
+
+.bil .dua-prayers { min-width: 0; margin: 16px 0 0; padding: 0; border: 0; }
+.bil .dua-prayers legend { padding: 0; font-weight: 600; }
+.bil .dua-prayer-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr));
+  gap: 8px;
+  margin-block-start: 8px;
+}
+.bil .dua-prayer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--hair);
+  border-radius: 11px;
+}
+.bil .dua-prayer label { min-width: 0; overflow-wrap: anywhere; }

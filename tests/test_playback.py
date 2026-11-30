@@ -482,15 +482,17 @@ def test_cast_only_calls_the_followup_after_verified_end(monkeypatch, error):
     assert outcome == expected
 
 
-def test_cast_dua_option_is_checked_for_each_speaker(monkeypatch, tmp_path):
+@pytest.mark.parametrize("prayer_name", ["Fajr", "Isha"])
+def test_cast_dua_checks_prayer_and_speaker_options(monkeypatch, tmp_path, prayer_name):
     import adhan_scheduler as scheduler
     from config import EZAN_DUA_AUDIO
 
     (tmp_path / EZAN_DUA_AUDIO).touch()
-    settings = {"ezan_dua_enabled": True, "speakers": {
-        "Office": {"enabled": True},
-        "Upstairs": {"enabled": True, "ezan_dua_enabled": False},
-    }}
+    settings = {
+        "ezan_dua_enabled": True,
+        "ezan_dua_prayers": {"Isha": False},
+        "speakers": {"Office": {"enabled": True}, "Upstairs": {"enabled": True, "ezan_dua_enabled": False}},
+    }
     device = _make_device("Office")
     monkeypatch.setattr(scheduler, "AUDIO_DIR", tmp_path)
     monkeypatch.setattr(scheduler, "load_config", lambda: settings)
@@ -498,13 +500,55 @@ def test_cast_dua_option_is_checked_for_each_speaker(monkeypatch, tmp_path):
     play_dua = MagicMock()
     monkeypatch.setattr(scheduler, "_play_cast_dua", play_dua)
 
+    starts = []
+
     def play(_devices, _enabled, _url, **options):
+        starts.append("after_finish" in options)
+        if prayer_name == "Isha":
+            return
         options["after_finish"]("Office", device, 0.5)
         options["after_finish"]("Upstairs", device, 0.4)
+        settings["ezan_dua_prayers"]["Fajr"] = False
+        options["after_finish"]("Office", device, 0.5)
 
     monkeypatch.setattr(scheduler, "play_on_all", play)
-    scheduler._play_on_speakers("http://example.test/audio/adhan.mp3", settings, "Fajr", "Fajr")
+    scheduler._play_on_speakers("http://example.test/audio/adhan.mp3", settings, prayer_name, prayer_name)
 
-    play_dua.assert_called_once_with(
-        device, f"http://example.test/audio/{EZAN_DUA_AUDIO}", 0.5, "Office", "Fajr",
-    )
+    assert starts == [prayer_name == "Fajr"]
+    if prayer_name == "Isha":
+        play_dua.assert_not_called()
+    else:
+        play_dua.assert_called_once_with(
+            device, f"http://example.test/audio/{EZAN_DUA_AUDIO}", 0.5, "Office", "Fajr",
+        )
+
+
+@pytest.mark.parametrize("prayer_name, has_followup", [("Fajr", False), ("Isha", True)])
+def test_bluetooth_dua_honors_the_prayer_switch_without_skipping_adhan(
+    monkeypatch, tmp_path, prayer_name, has_followup,
+):
+    import adhan_scheduler as scheduler
+    from config import EZAN_DUA_AUDIO
+
+    recording = tmp_path / "adhan.mp3"
+    recording.touch()
+    (tmp_path / EZAN_DUA_AUDIO).touch()
+    address = "00:11:22:33:44:55"
+    settings = {
+        "ezan_dua_enabled": True,
+        "ezan_dua_prayers": {"Fajr": False},
+        "bluetooth_speaker": {"address": address, "name": "Speaker", "enabled": True},
+    }
+    bridge = MagicMock()
+    monkeypatch.setattr(scheduler, "AUDIO_DIR", tmp_path)
+    monkeypatch.setattr(scheduler, "load_config", lambda: settings)
+    monkeypatch.setattr(scheduler, "_resolve_audio_file", lambda *_: recording.name)
+    monkeypatch.setattr(scheduler, "_play_cast", MagicMock())
+    monkeypatch.setattr(scheduler.playback_log, "record", MagicMock())
+    monkeypatch.setattr(scheduler.heartbeat, "ping_success", MagicMock())
+    monkeypatch.setattr(scheduler.bluetooth_output, "request", bridge)
+
+    scheduler.trigger_adhan(prayer_name)
+
+    followup = {"followup": EZAN_DUA_AUDIO} if has_followup else {}
+    bridge.assert_called_once_with("play", address=address, filename=recording.name, volume=0.5, **followup)
