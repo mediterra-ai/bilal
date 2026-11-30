@@ -68,6 +68,7 @@ DEFAULT_CONFIG = {
     "iqamah_audio_file": DEFAULT_IQAMAH_AUDIO,
     "ezan_dua_enabled": False,
     "ezan_dua_prayers": {},
+    "prayer_reminders": {},
     # Friday Sela — plays before Jummah (Friday Dhuhr) only
     "friday_sela_enabled": False,
     "friday_sela_audio_file": "sela_cuma_huseyni_1.mp3",

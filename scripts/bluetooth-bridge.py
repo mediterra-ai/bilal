@@ -7,6 +7,7 @@ import logging
 import os
 from pathlib import Path
 import re
+import shutil
 import socketserver
 import subprocess
 import threading
@@ -123,11 +124,12 @@ def play(address, audio_dir, filename, volume):
         raise PlaybackError("Invalid playback volume.")
     connect(address)
     sink = find_sink(address)
-    with subprocess.Popen(
-        ["ffmpeg", "-nostdin", "-v", "error", "-i", str(audio), "-f", "s16le",
-         "-ac", "2", "-ar", "44100", "pipe:1"],
-        stdout=subprocess.PIPE,
-    ) as decoder:
+    if shutil.which("mpg123"):
+        command = ["mpg123", "-q", "-s", "-r", "44100", "--stereo", str(audio)]
+    else:
+        command = ["ffmpeg", "-nostdin", "-v", "error", "-i", str(audio), "-f", "s16le",
+                   "-ac", "2", "-ar", "44100", "pipe:1"]
+    with subprocess.Popen(command, stdout=subprocess.PIPE) as decoder:
         try:
             with subprocess.Popen(
                 ["pacat", "--playback", "--raw", "--format=s16le", "--channels=2",

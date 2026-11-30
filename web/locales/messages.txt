@@ -274,3 +274,18 @@ Türkiye|Türkiye|تركيا|Turquie|Turquía|Turkije|Türkei
 Prayers for Ezan duası|Ezan duası çalınacak namazlar|الصلوات التي يُشغّل بعدها دعاء الأذان|Prières suivies de l’invocation|Oraciones con súplica tras el adhan|Gebeden met dua na de adhan|Gebete mit Bittgebet nach dem Adhan
 Play Ezan duası after {prayer}|{prayer} ezanından sonra dua çal|تشغيل دعاء الأذان بعد {prayer}|Lire l’invocation après {prayer}|Reproducir la súplica después de {prayer}|Dua afspelen na {prayer}|Bittgebet nach {prayer} abspielen
 Choose valid prayers for Ezan duası.|Ezan duası için geçerli namazları seçin.|اختر صلوات صالحة لدعاء الأذان.|Sélectionnez des prières valides pour l’invocation.|Selecciona oraciones válidas para la súplica.|Kies geldige gebeden voor de dua.|Wähle gültige Gebete für das Bittgebet aus.
+Prayer window reminders|Namaz vakti hatırlatmaları|تذكيرات أوقات الصلاة|Rappels de fin de prière|Avisos de fin del horario de oración|Herinneringen voor gebedstijden|Erinnerungen vor Ende der Gebetszeit
+Prayer reminder|Namaz hatırlatması|تذكير بالصلاة|Rappel de prière|Aviso de oración|Gebedsherinnering|Gebetserinnerung
+Get a short reminder while there is still time to pray. Quiet hours apply.|Namaz kılmak için hâlâ vakit varken kısa bir hatırlatma alın. Sessiz saatlere uyar.|احصل على تذكير قصير ما دام هناك وقت للصلاة. يراعي ساعات الهدوء.|Recevez un bref rappel pendant qu’il est encore temps de prier. Respecte les heures de silence.|Recibe un aviso breve cuando aún hay tiempo para orar. Respeta las horas de silencio.|Krijg een korte herinnering terwijl er nog tijd is om te bidden. Stille uren gelden ook hier.|Erhalte eine kurze Erinnerung, solange noch Zeit zum Beten ist. Ruhezeiten gelten auch hier.
+Before sunrise|Güneş doğmadan önce|قبل الشروق|Avant le lever du soleil|Antes del amanecer|Vóór zonsopgang|Vor Sonnenaufgang
+Before Asr|İkindiden önce|قبل العصر|Avant Asr|Antes de Asr|Vóór Asr|Vor Asr
+Before estimated kerahat|Tahmini kerahat vaktinden önce|قبل وقت الكراهة المقدّر|Avant le début estimé du temps déconseillé|Antes del inicio estimado del tiempo desaconsejado|Vóór de geschatte kerahat-tijd|Vor Beginn der geschätzten Kerahat-Zeit
+Before Isha|Yatsıdan önce|قبل العشاء|Avant Icha|Antes de Isha|Vóór Isha|Vor Ischa
+Before the midpoint of the night|Gecenin ortasından önce|قبل منتصف الليل الشرعي|Avant le milieu de la nuit|Antes del punto medio de la noche|Vóór het midden van de nacht|Vor der Mitte der Nacht
+Minutes before|Kaç dakika önce|الدقائق المتبقية|Minutes d’avance|Minutos de antelación|Minuten van tevoren|Minuten vorher
+Reminder time|Hatırlatma saati|وقت التذكير|Heure du rappel|Hora del aviso|Tijdstip herinnering|Uhrzeit der Erinnerung
+Next day, {time}|Ertesi gün, {time}|اليوم التالي، {time}|Le lendemain, {time}|Al día siguiente, {time}|Volgende dag, {time}|Am Folgetag, {time}
+{prayer} reminder lead time in minutes|{prayer} hatırlatmasının kaç dakika önce çalacağı|مدة التقديم لتذكير {prayer} بالدقائق|Délai du rappel de {prayer} en minutes|Antelación del aviso de {prayer} en minutos|Minuten van tevoren voor {prayer}|Vorlauf für {prayer} in Minuten
+Remind me about {prayer}|{prayer} namazını hatırlat|ذكّرني بصلاة {prayer}|Me rappeler {prayer}|Recordarme la oración de {prayer}|Herinner me aan {prayer}|Mich an {prayer} erinnern
+Save reminders|Hatırlatmaları kaydet|حفظ التذكيرات|Enregistrer les rappels|Guardar avisos|Herinneringen opslaan|Erinnerungen speichern
+Choose valid reminder times.|Geçerli hatırlatma süreleri seçin.|اختر أوقات تذكير صالحة.|Choisissez des délais de rappel valides.|Elige tiempos de aviso válidos.|Kies geldige herinneringstijden.|Wähle gültige Erinnerungszeiten.

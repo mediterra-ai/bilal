@@ -862,3 +862,28 @@ def test_ezan_dua_prayer_switches_can_be_prepared_while_master_is_off(logged_in_
     assert client.get("/api/config/export").get_json()["ezan_dua_prayers"] == config["ezan_dua_prayers"]
     assert client.post("/api/config/import", json={"ezan_dua_prayers": {"Isha": True}}).status_code == 200
     assert client.get("/api/config").get_json()["ezan_dua_prayers"] == {"Isha": True}
+
+
+def test_prayer_reminders_start_off_and_can_be_updated_per_prayer(logged_in_client):
+    client = logged_in_client
+    page = client.get("/").get_data(as_text=True)
+    assert page.count('data-reminder-prayer=') == 5
+    assert 'data-reminder-prayer="Fajr" aria-label=\'Remind me about Fajr\' aria-checked="false"' in page
+    assert client.get("/api/config").get_json()["prayer_reminders"] == {}
+
+    fajr = {"Fajr": {"enabled": True, "minutes_before": 5}}
+    asr = {"Asr": {"enabled": True, "minutes_before": 20}}
+    for changes in (fajr, asr):
+        assert client.post("/api/config", json={"prayer_reminders": changes}).status_code == 200
+
+    for invalid in (
+        {"Fajr": {"enabled": "true", "minutes_before": 5}},
+        {"Fajr": {"enabled": True, "minutes_before": 4}},
+        {"Fajr": {"enabled": True, "minutes_before": 121}},
+        {"Fajr": {"enabled": True, "minutes_before": True}},
+        {"Sunrise": {"enabled": True, "minutes_before": 10}},
+    ):
+        assert client.post("/api/config", json={"prayer_reminders": invalid}).status_code == 400
+
+    assert client.get("/api/config/export").get_json()["prayer_reminders"] == {**fajr, **asr}
+    assert client.get("/api/config").get_json()["ezan_dua_enabled"] is False

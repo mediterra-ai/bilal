@@ -22,14 +22,17 @@ if [[ -e docker-compose.override.yml ]] &&
 fi
 
 missing=()
-for package in bluez pipewire-pulse wireplumber libspa-0.2-bluetooth pulseaudio-utils ffmpeg; do
+for package in bluez pipewire-pulse wireplumber libspa-0.2-bluetooth pulseaudio-utils; do
     if [[ "$(dpkg-query -W -f='${db:Status-Status}' "$package" 2>/dev/null || true)" != installed ]]; then
         missing+=("$package")
     fi
 done
+if ! command -v mpg123 >/dev/null && ! command -v ffmpeg >/dev/null; then
+    missing+=(mpg123)
+fi
 if (( ${#missing[@]} )); then
     sudo apt-get update
-    sudo apt-get install -y "${missing[@]}"
+    sudo apt-get install -y --no-install-recommends "${missing[@]}"
 fi
 sudo systemctl enable --now bluetooth.service
 sudo loginctl enable-linger "$USER"

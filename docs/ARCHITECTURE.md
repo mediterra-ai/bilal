@@ -5,7 +5,7 @@
 
 Technical reference for the system's components, data flows, and the design choices behind them. Read this if you're picking the project up cold, evaluating a change that spans multiple components, or trying to understand *why* something is the way it is.
 
-For setup and operation, see the [deployment runbook](DEPLOYMENT-RUNBOOK.md). For a lighter OS option, see the [DietPi migration notes](DIETPI-MIGRATION.md).
+For setup and operation, see the [deployment runbook](DEPLOYMENT-RUNBOOK.md).
 
 ---
 
@@ -739,10 +739,9 @@ The separation is deliberate: the maintainer never needs to touch the recipient'
 ```
 bilal/
 ├── README.md                     # Project intro + quick start
-├── SESSION-NOTES.md              # Local scratch (gitignored) — MOVED to _vault/personal/bilal/
 ├── VERSION                       # Version string read by web/app.py
 ├── .env.example                  # Template for SECRET_KEY etc
-├── .gitignore                    # See standards at ~/coding/.claude/rules/
+├── .gitignore                    # Ignores local data and workspace files
 ├── .claudeignore                 # Excludes lockfiles, audio bin, .venv
 │
 ├── audio/                        # MP3 files, bind-mounted into containers
@@ -750,8 +749,6 @@ bilal/
 │
 ├── docs/
 │   └── DEPLOYMENT-RUNBOOK.md     # Step-by-step gift unit bring-up (stays in repo)
-│                                 # ARCHITECTURE.md (this file), DIETPI-MIGRATION.md and
-│                                 # PI-ZERO-2W-VALIDATION.md now live in _vault/personal/bilal/
 │
 ├── scheduler/                    # bilal-scheduler container source
 │   ├── main.py                   # Entry point — instantiates AdhanSchedulerService
