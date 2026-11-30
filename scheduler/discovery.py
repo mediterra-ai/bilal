@@ -533,6 +533,7 @@ def play_on_all(
     on_result=None,
     *,
     retries: int = 1,
+    after_finish=None,
 ) -> dict[str, bool]:
     """Own the Cast connections and report completion asynchronously."""
     condition = threading.Condition()
@@ -575,19 +576,24 @@ def play_on_all(
 
         try:
             if playback:
-                error = playback.wait_for_finish()
-        except Exception:
-            logger.exception("Unable to track Cast playback on %s", name)
-            error = "cast_status_unavailable"
+                try:
+                    error = playback.wait_for_finish()
+                except Exception:
+                    logger.exception("Unable to track Cast playback on %s", name)
+                    error = "cast_status_unavailable"
+                finally:
+                    playback.close()
+                if error:
+                    logger.info(
+                        "Last Cast position for %s: %.1fs of %s",
+                        name, playback.position, f"{playback.duration:.1f}s" if playback.duration else "unknown duration",
+                    )
+                elif after_finish is not None:
+                    report(name, started, None)
+                    after_finish(name, device, target_volume)
+                    return
         finally:
-            if playback:
-                playback.close()
             _safe_disconnect(device)
-        if playback and error:
-            logger.info(
-                "Last Cast position for %s: %.1fs of %s",
-                name, playback.position, f"{playback.duration:.1f}s" if playback.duration else "unknown duration",
-            )
         report(name, started, error)
 
     for name, device in devices.items():

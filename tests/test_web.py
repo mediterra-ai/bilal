@@ -736,7 +736,9 @@ class TestBluetoothSpeaker:
         assert response.status_code == 400
         bridge.assert_not_called()
 
-    def test_pair_test_and_enable(self, logged_in_client, monkeypatch):
+    def test_pair_test_and_enable(self, logged_in_client, tmp_path, monkeypatch):
+        from pathlib import Path
+
         import bluetooth_output
 
         bridge = MagicMock()
@@ -746,7 +748,98 @@ class TestBluetoothSpeaker:
 
         assert response.get_json()["speaker"]["enabled"] is False
         bridge.assert_called_once_with("pair", address=address)
+
+        test_sound = Path(__file__).resolve().parents[1] / "audio" / "iqamah_double_tap.mp3"
+        (tmp_path / "audio" / test_sound.name).write_bytes(test_sound.read_bytes())
         assert self.post(logged_in_client, action="test").status_code == 200
-        assert bridge.call_args.args == ("play",)
+        bridge.assert_called_with("play", address=address, filename=test_sound.name, volume=0.5)
         response = self.post(logged_in_client, action="enable", enabled=True)
         assert response.get_json()["speaker"]["enabled"] is True
+
+
+    def test_status_and_reconnect_preserve_saved_schedule(self, logged_in_client, monkeypatch):
+        import bluetooth_output
+
+        address = "00:11:22:33:44:55"
+        bridge = MagicMock(return_value="disconnected")
+        monkeypatch.setattr(bluetooth_output, "available", lambda: True)
+        monkeypatch.setattr(bluetooth_output, "request", bridge)
+        self.post(logged_in_client, action="pair", address=address, name="Speaker")
+        self.post(logged_in_client, action="enable", enabled=True)
+
+        state = logged_in_client.get("/api/bluetooth?connection=1").get_json()
+        assert state["connection"] == "disconnected"
+        assert state["speaker"] == {"address": address, "name": "Speaker", "enabled": True}
+        bridge.assert_called_with("status", address=address)
+
+        response = self.post(logged_in_client, action="pair", address=address)
+        assert response.get_json() == {"speaker": state["speaker"], "connection": "ready"}
+        bridge.side_effect = bluetooth_output.BluetoothError("Bluetooth operation failed")
+        state = logged_in_client.get("/api/bluetooth?connection=1").get_json()
+        assert state["connection"] == "unknown"
+        assert state["speaker"]["enabled"] is True
+
+        assert self.post(logged_in_client, action="remove").get_json()["speaker"] == {}
+        assert logged_in_client.get("/api/bluetooth").get_json()["speaker"] == {}
+
+
+    def test_unpair_requires_the_current_speaker_and_keeps_settings_if_it_fails(self, logged_in_client, monkeypatch):
+        import bluetooth_output
+
+        bridge = MagicMock()
+        monkeypatch.setattr(bluetooth_output, "request", bridge)
+        address = "00:11:22:33:44:55"
+        self.post(logged_in_client, action="pair", address=address, name="Speaker")
+        self.post(logged_in_client, action="enable", enabled=True)
+        bridge.reset_mock()
+
+        assert self.post(logged_in_client, action="unpair", address="AA:BB:CC:DD:EE:FF").status_code == 409
+        bridge.assert_not_called()
+
+        bridge.side_effect = bluetooth_output.BluetoothError("Could not unpair the speaker. Try again.")
+        assert self.post(logged_in_client, action="unpair", address=address).status_code == 503
+        assert logged_in_client.get("/api/bluetooth").get_json()["speaker"]["enabled"] is True
+
+        bridge.side_effect = None
+        response = self.post(logged_in_client, action="unpair", address=address)
+        assert response.get_json() == {"speaker": {}, "connection": "unknown"}
+        bridge.assert_called_with("unpair", address=address)
+        assert logged_in_client.get("/api/bluetooth").get_json()["speaker"] == {}
+
+
+def test_ezan_dua_can_be_enabled_with_audio_and_disabled_for_an_individual_speaker(logged_in_client, tmp_path):
+    from config import EZAN_DUA_AUDIO, load_config, save_config
+
+    config = load_config()
+    config["speakers"] = {"Office": {"enabled": True}}
+    save_config(config)
+    assert logged_in_client.post("/api/config", json={"ezan_dua_enabled": True}).status_code == 400
+    assert b"Add an Ezan" in logged_in_client.get("/").data
+
+    (tmp_path / "audio" / EZAN_DUA_AUDIO).touch()
+    assert logged_in_client.post("/api/config", json={"ezan_dua_enabled": True}).status_code == 200
+    assert logged_in_client.post("/api/speakers", json={"Office": {"ezan_dua_enabled": False}}).status_code == 200
+    config = logged_in_client.get("/api/config").get_json()
+    assert config["ezan_dua_enabled"] is True
+    assert config["speakers"]["Office"] == {"enabled": True, "ezan_dua_enabled": False}
+    page = logged_in_client.get("/").get_data(as_text=True)
+    assert 'data-kind="ezan-dua"' in page
+    assert f'/audio/{EZAN_DUA_AUDIO}' in page
+
+
+def test_iqamah_sound_fallback_preserves_the_saved_filename(logged_in_client, tmp_path):
+    from config import DEFAULT_IQAMAH_AUDIO
+
+    sound = tmp_path / "audio" / DEFAULT_IQAMAH_AUDIO
+    sound.touch()
+    logged_in_client.post("/api/config", json={"iqamah_audio_file": "custom.mp3"})
+    page = logged_in_client.get("/").get_data(as_text=True)
+    assert f'value="{DEFAULT_IQAMAH_AUDIO}" selected' in page
+    assert "Saved sound unavailable. Using Soft tap." in page
+    assert logged_in_client.get("/api/config").get_json()["iqamah_audio_file"] == "custom.mp3"
+
+    (sound.parent / "custom.mp3").touch()
+    page = logged_in_client.get("/").get_data(as_text=True)
+    assert 'value="custom.mp3" selected' in page
+    assert "Saved sound unavailable." not in page
+    assert logged_in_client.post("/api/config", json={"iqamah_audio_file": "../custom.mp3"}).status_code == 400

@@ -36,10 +36,13 @@ sys.path.insert(0, os.getenv("SCHEDULER_PATH", "/app/scheduler"))
 
 from config import (  # noqa: E402
     CALCULATION_METHODS,
+    EZAN_DUA_AUDIO,
     PRAYER_NAMES,
     ConfigWriteError,
     load_config,
+    resolve_iqamah_audio,
     save_config,
+    valid_iqamah_filename,
 )
 from discovery import discover_chromecasts, get_device_metadata  # noqa: E402
 from geolocation import detect_location, geocode_address  # noqa: E402
@@ -197,31 +200,22 @@ def _build_sela_file_list() -> list[dict]:
     return entries
 
 
-# Dedicated Iqamah alert tones. The Iqamah is announced with its own short
-# tone rather than a full adhan recitation, so its dropdown offers only these
-# two dedicated files instead of listing every adhan in the library. The user
-# can drop a matching .mp3 into the audio directory to enable a tone.
-IQAMAH_TONES: list[dict] = [
-    {"filename": "iqamah_bell.mp3", "label": "Bell"},
-    {"filename": "iqamah_chime.mp3", "label": "Chime"},
-]
+IQAMAH_TONES = {
+    "iqamah_soft_tap.mp3": "Soft tap",
+    "iqamah_double_tap.mp3": "Double tap",
+    "iqamah_gentle_pulse.mp3": "Gentle pulse",
+}
 
 
-def _build_iqamah_file_list() -> list[dict]:
-    """Return the dedicated Iqamah alert tones for the dropdown.
-
-    The two canonical tones are always offered — they can be selected even
-    before the matching .mp3 exists on disk — and any additional
-    ``iqamah_*.mp3`` files found in the audio directory are appended.
-    """
-    entries = [dict(t) for t in IQAMAH_TONES]
-    seen = {t["filename"] for t in entries}
-    if AUDIO_DIR.exists():
-        for f in sorted(AUDIO_DIR.iterdir(), key=lambda p: p.name):
-            if f.suffix == ".mp3" and f.name.startswith("iqamah_") and f.name not in seen:
-                entries.append({"filename": f.name, "label": audio_display_label(f.name)})
-                seen.add(f.name)
-    return entries
+def _build_iqamah_file_list(selected: str | None) -> list[dict]:
+    filenames = dict.fromkeys((*IQAMAH_TONES, *(p.name for p in sorted(AUDIO_DIR.glob("iqamah_*.mp3")))))
+    if selected:
+        filenames[selected] = None
+    return [
+        {"filename": name, "label": IQAMAH_TONES.get(name) or audio_display_label(name)}
+        for name in filenames
+        if (AUDIO_DIR / name).is_file()
+    ]
 
 
 def _build_audio_files_by_prayer() -> dict[str, list[dict]]:
@@ -400,7 +394,9 @@ def dashboard():
     audio_files = _build_audio_file_list()
     audio_files_by_prayer = _build_audio_files_by_prayer()
     sela_files = _build_sela_file_list()
-    iqamah_files = _build_iqamah_file_list()
+    saved_iqamah = config.get("iqamah_audio_file")
+    selected_iqamah = resolve_iqamah_audio(saved_iqamah, AUDIO_DIR)
+    iqamah_files = _build_iqamah_file_list(selected_iqamah)
 
     return render_template(
         "dashboard.html",
@@ -414,7 +410,10 @@ def dashboard():
         audio_files_by_prayer=audio_files_by_prayer,
         sela_files=sela_files,
         iqamah_files=iqamah_files,
+        selected_iqamah=selected_iqamah,
+        iqamah_fallback=bool(saved_iqamah and saved_iqamah != selected_iqamah),
         next_prayer=next_prayer,
+        ezan_dua_file=EZAN_DUA_AUDIO if (AUDIO_DIR / EZAN_DUA_AUDIO).is_file() else None,
     )
 
 
@@ -536,7 +535,19 @@ def update_config():
     if "iqamah_enabled" in data:
         config["iqamah_enabled"] = bool(data["iqamah_enabled"])
     if "iqamah_audio_file" in data:
-        config["iqamah_audio_file"] = data["iqamah_audio_file"]
+        if valid_iqamah_filename(data["iqamah_audio_file"]):
+            config["iqamah_audio_file"] = data["iqamah_audio_file"]
+        else:
+            errors.append("Select a valid Iqamah sound.")
+
+    if "ezan_dua_enabled" in data:
+        enabled = data["ezan_dua_enabled"]
+        if not isinstance(enabled, bool):
+            errors.append("Choose whether to play Ezan duası.")
+        elif enabled and not (AUDIO_DIR / EZAN_DUA_AUDIO).is_file():
+            errors.append("Add the Ezan duası recording first.")
+        else:
+            config["ezan_dua_enabled"] = enabled
 
     # Friday Sela
     if "friday_sela_enabled" in data:
@@ -624,7 +635,14 @@ def api_bluetooth():
     config = load_config()
     selected = config.get("bluetooth_speaker") or {}
     if request.method == "GET":
-        return jsonify(available=bluetooth_output.available(), speaker=selected)
+        available = bluetooth_output.available()
+        connection = "unknown"
+        if available and selected.get("address") and request.args.get("connection") == "1":
+            try:
+                connection = bluetooth_output.request("status", address=selected["address"])
+            except bluetooth_output.BluetoothError:
+                app.logger.debug("Bluetooth speaker status unavailable", exc_info=True)
+        return jsonify(available=available, speaker=selected, connection=connection)
     if request.headers.get("X-Bilal-Request") != "1" or not request.is_json:
         return jsonify(error="Invalid Bluetooth request."), 400
     data = request.get_json(silent=True)
@@ -644,11 +662,31 @@ def api_bluetooth():
                 previous = current.get("bluetooth_speaker") or {}
                 selected = {
                     "address": address,
-                    "name": str(data.get("name", ""))[:100].strip() or address,
+                    "name": (
+                        previous.get("name") if previous.get("address") == address
+                        else str(data.get("name", ""))[:100].strip()
+                    ) or address,
                     "enabled": previous.get("address") == address and previous.get("enabled", False),
                 }
                 current["bluetooth_speaker"] = selected
                 save_config(current)
+                return jsonify(speaker=selected, connection="ready")
+            case "unpair":
+                address = selected.get("address")
+                if not address or data.get("address") != address:
+                    return jsonify(error="The selected speaker changed. Refresh and try again."), 409
+                bluetooth_output.request("unpair", address=address)
+                current = load_config()
+                selected = current.get("bluetooth_speaker") or {}
+                if selected.get("address") == address:
+                    current.pop("bluetooth_speaker", None)
+                    save_config(current)
+                    selected = {}
+                return jsonify(speaker=selected, connection="unknown")
+            case "remove":
+                config.pop("bluetooth_speaker", None)
+                save_config(config)
+                return jsonify(speaker={}, connection="unknown")
             case "enable":
                 if not selected.get("address") or not isinstance(data.get("enabled"), bool):
                     return jsonify(error="Connect a Bluetooth speaker first."), 400
@@ -658,13 +696,14 @@ def api_bluetooth():
             case "test":
                 if not selected.get("address"):
                     return jsonify(error="Connect a Bluetooth speaker first."), 400
-                filename = (config.get("adhan_audio_files") or {}).get("Dhuhr")
-                if not filename:
-                    return jsonify(error="Select a Dhuhr recording first."), 400
+                filename = "iqamah_double_tap.mp3"
+                if not (AUDIO_DIR / filename).is_file():
+                    return jsonify(error="Test sound unavailable. Update Bilal and try again."), 503
                 bluetooth_output.request(
                     "play", address=selected["address"], filename=filename,
                     volume=config.get("volume", 0.5),
                 )
+                return jsonify(speaker=selected, connection="ready")
             case _:
                 return jsonify(error="Unknown Bluetooth action."), 400
     except bluetooth_output.BluetoothError as exc:
@@ -741,6 +780,8 @@ def api_update_speakers():
             continue
         if "enabled" in info:
             speakers[name]["enabled"] = bool(info["enabled"])
+        if isinstance(info.get("ezan_dua_enabled"), bool):
+            speakers[name]["ezan_dua_enabled"] = info["ezan_dua_enabled"]
         for key in ("schedule", "iqamah_schedule"):
             if key not in info:
                 continue
@@ -1071,7 +1112,7 @@ def api_config_import():
     safe_keys = {
         "latitude", "longitude", "timezone", "city", "country",
         "calculation_method", "volume", "skip_prayers",
-        "adhan_audio_files",
+        "adhan_audio_files", "ezan_dua_enabled",
         "iqamah_offsets", "iqamah_enabled", "iqamah_audio_file",
         "dnd_enabled", "dnd_start", "dnd_end",
     }

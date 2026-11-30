@@ -427,3 +427,84 @@ def test_default_receiver_can_acknowledge_load_as_idle_before_starting():
     assert result.position == 1
     assert result.error is None
     controller.play_media.assert_called_once()
+
+
+@pytest.mark.parametrize("custom_available", [False, True])
+def test_scheduled_iqamah_uses_the_saved_sound_or_bundled_fallback(monkeypatch, tmp_path, custom_available):
+    import adhan_scheduler as scheduler
+    from config import DEFAULT_IQAMAH_AUDIO
+
+    custom = "household-reminder.mp3"
+    (tmp_path / DEFAULT_IQAMAH_AUDIO).touch()
+    if custom_available:
+        (tmp_path / custom).touch()
+    settings = {"iqamah_enabled": True, "iqamah_audio_file": custom}
+    cast = MagicMock()
+    monkeypatch.setattr(scheduler, "AUDIO_DIR", tmp_path)
+    monkeypatch.setattr(scheduler, "load_config", lambda: settings)
+    monkeypatch.setattr(scheduler, "_play_cast", cast)
+
+    scheduler.trigger_iqamah("Isha")
+
+    expected = custom if custom_available else DEFAULT_IQAMAH_AUDIO
+    cast.assert_called_once_with(expected, settings, "Iqamah (Isha)", "Isha", "iqamah")
+
+
+@pytest.mark.parametrize("error", [None, "cast_finished_early"])
+def test_cast_only_calls_the_followup_after_verified_end(monkeypatch, error):
+    device = _make_device("Office")
+    playback = MagicMock()
+    playback.wait_for_finish.return_value = error
+    playback.position = 10 if error else 214
+    playback.duration = 214
+    monkeypatch.setattr(discovery, "play_on_chromecast", lambda *_a, **_kw: playback)
+    complete = threading.Event()
+    outcome = []
+
+    def record(name, ok, _elapsed, result):
+        outcome.append((name, ok, result))
+        if not ok:
+            complete.set()
+
+    def followup(name, connected_device, volume):
+        outcome.append((name, connected_device, volume))
+        outcome.append(device.disconnect.call_count)
+        complete.set()
+
+    discovery.play_on_all(
+        {"Office": device}, ["Office"], "http://example.test/audio/adhan.mp3",
+        volume=0.5, on_result=record, after_finish=followup,
+    )
+    assert complete.wait(timeout=2)
+    expected = [("Office", error is None, error)]
+    if error is None:
+        expected.extend([("Office", device, 0.5), 0])
+    assert outcome == expected
+
+
+def test_cast_dua_option_is_checked_for_each_speaker(monkeypatch, tmp_path):
+    import adhan_scheduler as scheduler
+    from config import EZAN_DUA_AUDIO
+
+    (tmp_path / EZAN_DUA_AUDIO).touch()
+    settings = {"ezan_dua_enabled": True, "speakers": {
+        "Office": {"enabled": True},
+        "Upstairs": {"enabled": True, "ezan_dua_enabled": False},
+    }}
+    device = _make_device("Office")
+    monkeypatch.setattr(scheduler, "AUDIO_DIR", tmp_path)
+    monkeypatch.setattr(scheduler, "load_config", lambda: settings)
+    monkeypatch.setattr(scheduler, "_resolve_devices", lambda *_: {})
+    play_dua = MagicMock()
+    monkeypatch.setattr(scheduler, "_play_cast_dua", play_dua)
+
+    def play(_devices, _enabled, _url, **options):
+        options["after_finish"]("Office", device, 0.5)
+        options["after_finish"]("Upstairs", device, 0.4)
+
+    monkeypatch.setattr(scheduler, "play_on_all", play)
+    scheduler._play_on_speakers("http://example.test/audio/adhan.mp3", settings, "Fajr", "Fajr")
+
+    play_dua.assert_called_once_with(
+        device, f"http://example.test/audio/{EZAN_DUA_AUDIO}", 0.5, "Office", "Fajr",
+    )

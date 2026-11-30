@@ -9,6 +9,7 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 import time
 
+from urllib.parse import urljoin
 from zoneinfo import ZoneInfo
 
 from adhanpy.PrayerTimes import PrayerTimes
@@ -21,11 +22,14 @@ import pytz
 import bluetooth_output
 import heartbeat
 import playback_log
+from cast_playback import CastStartError
 from config import (
     AUDIO_DIR,
+    EZAN_DUA_AUDIO,
     PRAYER_NAMES,
     config_changed_since,
     load_config,
+    resolve_iqamah_audio,
     save_config,
 )
 from discovery import (
@@ -34,6 +38,7 @@ from discovery import (
     find_speakers_by_name,
     get_device_metadata,
     play_on_all,
+    play_on_chromecast,
     scan_network_for_speakers,
 )
 
@@ -452,6 +457,35 @@ def _resolve_devices(
     return devices
 
 
+def _ezan_dua_available(config, event_type):
+    return (
+        event_type == "adhan"
+        and config.get("ezan_dua_enabled") is True
+        and (AUDIO_DIR / EZAN_DUA_AUDIO).is_file()
+    )
+
+
+def _play_cast_dua(device, media_url, volume, name, prayer_name):
+    started = time.monotonic()
+    error = None
+    try:
+        playback = play_on_chromecast(device, media_url, volume=volume)
+        try:
+            error = playback.wait_for_finish()
+        finally:
+            playback.close()
+    except CastStartError as exc:
+        error = str(exc)
+    except Exception:
+        logger.exception("Unable to play Ezan duası on %s", name)
+        error = "cast_status_unavailable"
+    playback_log.record(
+        event="ezan_dua", prayer=prayer_name, speaker=name, ok=error is None,
+        elapsed_seconds=time.monotonic() - started, error=error,
+        verified_completion=error is None,
+    )
+
+
 def _play_on_speakers(
     media_url: str,
     config: dict,
@@ -510,11 +544,29 @@ def _play_on_speakers(
                         heartbeat_sent = True
                         heartbeat.ping_success()
 
+        options = {}
+        if _ezan_dua_available(config, event_type):
+            dua_url = urljoin(media_url, EZAN_DUA_AUDIO)
+
+            def after_finish(name, device, target_volume):
+                current = load_config()
+                speaker = current.get("speakers", {}).get(name, {})
+                if (
+                    speaker.get("enabled")
+                    and speaker.get("ezan_dua_enabled", True)
+                    and _ezan_dua_available(current, event_type)
+                    and not _is_dnd_active(current)
+                ):
+                    _play_cast_dua(device, dua_url, target_volume, name, prayer_name)
+
+            options["after_finish"] = after_finish
+
         play_on_all(
             devices, enabled, media_url,
             volume=volume,
             speaker_volumes=speaker_volumes or None,
             on_result=_log_result,
+            **options,
         )
         # The playback workers own the connections until each receiver finishes.
         devices = {}
@@ -525,12 +577,13 @@ def _play_on_speakers(
         disconnect_all(devices)
 
 
-def _play_bluetooth(speaker, audio_file, volume, prayer_name, event_type):
+def _play_bluetooth(speaker, audio_file, volume, prayer_name, event_type, *, followup=None):
     started = time.monotonic()
     error = None
     try:
+        options = {"followup": followup} if followup else {}
         bluetooth_output.request(
-            "play", address=speaker["address"], filename=audio_file, volume=volume,
+            "play", address=speaker["address"], filename=audio_file, volume=volume, **options,
         )
         heartbeat.ping_success()
     except bluetooth_output.BluetoothError as exc:
@@ -589,6 +642,7 @@ def _do_trigger(
                 bluetooth = executor.submit(
                     _play_bluetooth, speaker, audio_file, config.get("volume", 0.5),
                     prayer_name, event_type,
+                    followup=EZAN_DUA_AUDIO if _ezan_dua_available(config, event_type) else None,
                 )
                 _play_cast(audio_file, config, event_label, prayer_name, event_type)
                 bluetooth.result()
@@ -618,7 +672,7 @@ def trigger_iqamah(prayer_name: str) -> None:
     if prayer_name in config.get("skip_prayers", []):
         logger.info("Skipping iqamah for %s (disabled by user)", prayer_name)
         return
-    audio_file = config.get("iqamah_audio_file", "iqamah_bell.mp3")
+    audio_file = resolve_iqamah_audio(config.get("iqamah_audio_file"), AUDIO_DIR)
     _do_trigger(
         prayer_name,
         event_type="iqamah",

@@ -70,9 +70,10 @@
     }
     .dir-layl.dark { background: radial-gradient(140% 120% at 80% -20%, #1a2420 0%, #14171a 55%); }
   </style>
+  <link rel="stylesheet" href="{{ url_for('static', filename='interface.css') }}">
 </head>
 <body>
-<div id="app" class="bil dir-sakina">
+<div id="app" class="bil login dir-sakina">
 <script>
   /* match the dashboard's saved theme */
   (function () {
@@ -87,14 +88,14 @@
   <div class="card">
     <div class="head">
       <img src="{{ url_for('static', filename='minaret-100.png') }}" alt="Bilâl minaret">
-      <div class="font-brand name">Bilâl</div>
+      <h1 class="font-brand name">Bilâl</h1>
       <div class="tag">Home Adhan System</div>
     </div>
 
     {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
     {% for cat, msg in messages %}
-    <div class="flash">{{ msg }}</div>
+    <div class="flash" role="alert">{{ msg }}</div>
     {% endfor %}
     {% endif %}
     {% endwith %}
@@ -104,8 +105,8 @@
       <p class="intro">Welcome. Create a password to protect your dashboard.</p>
       {% endif %}
       <label for="password">Password</label>
-      <input id="password" class="inp" type="password" name="password" required minlength="8" autofocus>
-      <button type="submit" class="btn">{{ "Create Password" if first_time else "Login" }}</button>
+      <input id="password" class="inp" type="password" name="password" autocomplete="{{ 'new-password' if first_time else 'current-password' }}" required minlength="8" autofocus>
+      <button type="submit" class="btn">{{ "Create password" if first_time else "Sign in" }}</button>
     </form>
   </div>
 </div>

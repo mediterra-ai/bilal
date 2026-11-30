@@ -1,0 +1,174 @@
+.bil {
+  color-scheme: light;
+  --control-border: color-mix(in srgb, var(--muted) 43%, var(--hair));
+}
+
+.bil.dir-sakina:not(.dark) { --muted: #676250; }
+.bil.dir-layl:not(.dark) { --muted: #56655d; --brand: #176e50; }
+.bil.dark { color-scheme: dark; }
+.bil [hidden] { display: none !important; }
+
+.bil :is(a, button, input, select, summary):focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+
+.bil .tabs {
+  gap: 6px;
+  padding-block: 8px;
+  background: var(--card);
+}
+
+.bil [data-tab-btn] {
+  border: 0;
+  background: transparent;
+}
+
+.bil .tab {
+  min-height: 44px;
+  border-radius: 11px;
+  font-weight: 600;
+}
+
+.bil .tab.active,
+.bil.is-mobile .botbar .bt.active {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.bil .tab.active::after { content: none; }
+
+.bil.is-mobile .botbar .bt {
+  min-height: 44px;
+  min-width: 0;
+  padding-inline: 2px;
+  justify-content: center;
+  border-radius: 10px;
+}
+
+.bil .pane-title { font-size: clamp(24px, 4vw, 32px); }
+.bil .panel-h { font-size: 15px; }
+.bil .panel, .bil .spk { box-shadow: 0 2px 8px rgb(0 0 0 / 5%); }
+
+.bil .field > label { color: var(--ink); }
+
+.bil .btn {
+  min-height: 44px;
+  justify-content: center;
+}
+
+.bil .btn.ghost:hover:not(:disabled),
+.bil .sel:hover:not(:disabled) { border-color: var(--brand); }
+
+.bil .iconghost { background: transparent; }
+
+.bil .select-control { position: relative; min-width: 0; }
+
+.bil .select-control .sel {
+  appearance: none;
+  min-height: 44px;
+  padding-inline: 13px 36px;
+  text-overflow: ellipsis;
+  background: var(--chip);
+  border-color: var(--control-border);
+  cursor: pointer;
+}
+
+.bil .select-chevron {
+  pointer-events: none;
+  position: absolute;
+  inset-inline-end: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+
+.bil .inp {
+  min-height: 44px;
+  border-color: var(--control-border);
+}
+
+.bil .inline-setting {
+  margin-inline-start: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.bil .iqamah-sound { margin-bottom: 18px; }
+.bil .audio-choice, .bil .bluetooth-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+}
+
+.bil .bluetooth-device {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px;
+  background: var(--chip);
+  border-radius: 12px;
+}
+
+.bil .bluetooth-name { font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+
+.bil .bluetooth-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 99px;
+  padding: 5px 9px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.bil .bluetooth-badge::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.bil .bluetooth-badge[data-connection="ready"] { background: var(--brand-soft); color: var(--brand); }
+.bil .bluetooth-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.bil .bluetooth-picker, .bil #bluetooth-hint { margin-top: 12px; }
+.bil .bluetooth-feedback[data-error="true"] { color: var(--ink); font-weight: 600; }
+
+.bil.login .card { max-width: 410px; padding: clamp(24px, 7vw, 40px); border-radius: 24px; }
+.bil.login .head .name { margin: 0; }
+.bil.login .head { margin-bottom: 28px; }
+.bil.login .head .tag, .bil.login .intro, .bil.login label { color: var(--ink); }
+.bil.login .inp { font-size: 16px; }
+.bil.login .btn { font: inherit; font-weight: 700; }
+.bil.login .flash { color: var(--ink); }
+
+@media (max-width: 520px) {
+  .bil .select-control .sel, .bil .inp { font-size: 16px; }
+  .bil .bluetooth-picker { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bil *, .bil *::before, .bil *::after {
+    transition-duration: 0s !important;
+  }
+}
+
+.bil .dua-speaker-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.bil .dua-speaker-setting p { margin: 0; }
+.bil [aria-labelledby="ezan-dua-heading"] audio { width: 100%; max-width: 340px; margin-top: 12px; }
+.bil .sw:disabled { cursor: default; opacity: .6; }
