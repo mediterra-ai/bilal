@@ -408,3 +408,22 @@ def test_discovery_remains_active_until_all_connections_close():
     browser.stop_discovery.assert_not_called()
     discovery.disconnect_all({"Upstairs": devices["Upstairs"]})
     browser.stop_discovery.assert_called_once()
+
+
+def test_default_receiver_can_acknowledge_load_as_idle_before_starting():
+    device = _make_device("Office speaker")
+    device.cast_info.cast_type = "audio"
+    controller = device.media_controller
+
+    def load(content_id, *_args, **_kwargs):
+        listener = controller.register_status_listener.call_args.args[0]
+        listener.new_media_status(_media_status(content_id, state="IDLE", position=0))
+        listener.new_media_status(_media_status(content_id, state="BUFFERING", position=0))
+        listener.new_media_status(_media_status(content_id, position=1))
+
+    controller.play_media.side_effect = load
+    result = discovery.play_on_chromecast(device, "http://x/asr.mp3")
+
+    assert result.position == 1
+    assert result.error is None
+    controller.play_media.assert_called_once()

@@ -45,6 +45,9 @@ class CastPlayback:
                 self.error = "cast_interrupted"
                 self.condition.notify_all()
                 return
+            # The default receiver can acknowledge LOAD with IDLE before buffering starts.
+            if self.started_at is None and status.player_state == "IDLE" and status.idle_reason is None:
+                return
 
             self.session_id = status.media_session_id
             now = time.monotonic()
