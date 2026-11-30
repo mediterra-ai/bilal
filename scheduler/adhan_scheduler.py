@@ -22,6 +22,7 @@ import pytz
 import bluetooth_output
 import heartbeat
 import playback_log
+from prayer_reminders import REMINDER_AUDIO, reminder_settings, reminder_times
 from cast_playback import CastStartError
 from config import (
     AUDIO_DIR,
@@ -153,6 +154,22 @@ def compute_iqamah_times(config: dict, prayer_times: dict) -> dict:
     return result
 
 
+def compute_reminder_times(config, date, today_times, *, include_isha=True):
+    next_fajr = (
+        _reminder_prayer_times(config, date + datetime.timedelta(days=1)).get("Fajr")
+        if include_isha and today_times else None
+    )
+    return reminder_times(config, date, today_times, next_fajr)
+
+
+def _reminder_prayer_times(config, date):
+    try:
+        return compute_prayer_times(config, date)
+    except RuntimeError:
+        logger.warning("Cannot calculate prayer times for %s", date)
+        return {}
+
+
 def _is_dnd_active(config: dict) -> bool:
     """Return True if the current time falls within the Do Not Disturb window."""
     if not config.get("dnd_enabled", False):
@@ -224,6 +241,7 @@ def _filter_by_schedule(
     timezone: str,
     *,
     schedule_key: str,
+    prayer_date: datetime.date | None = None,
 ) -> list[str]:
     """Filter enabled speakers by the given per-speaker weekday schedule.
 
@@ -234,10 +252,12 @@ def _filter_by_schedule(
     """
     if not prayer_name or not enabled:
         return enabled
-    try:
-        today = datetime.datetime.now(ZoneInfo(timezone)).weekday()
-    except Exception:
-        today = datetime.datetime.now(pytz.UTC).weekday()
+    if prayer_date is None:
+        try:
+            prayer_date = datetime.datetime.now(ZoneInfo(timezone)).date()
+        except Exception:
+            prayer_date = datetime.datetime.now(pytz.UTC).date()
+    weekday = prayer_date.weekday()
 
     result: list[str] = []
     for name in enabled:
@@ -253,7 +273,7 @@ def _filter_by_schedule(
             result.append(name)
             continue
         days = schedule[prayer_name]
-        if days is None or today in days:
+        if days is None or weekday in days:
             result.append(name)
         else:
             logger.info(
@@ -496,11 +516,11 @@ def _play_on_speakers(
     prayer_name: str | None = None,
     *,
     event_type: str = "adhan",
+    prayer_date: datetime.date | None = None,
 ) -> None:
     """Play audio on all enabled Chromecast speakers.
 
-    ``event_type`` is one of ``"adhan" | "iqamah" | "friday_sela"`` and
-    picks which per-speaker weekday schedule to honour.
+    Reminders use the Adhan schedule for their associated prayer date.
     """
     volume = config.get("volume", 0.5)
     speakers = config.get("speakers", {})
@@ -511,6 +531,7 @@ def _play_on_speakers(
         enabled, speakers, prayer_name,
         timezone=config.get("timezone", "UTC"),
         schedule_key=schedule_key,
+        prayer_date=prayer_date,
     )
 
     if not enabled:
@@ -525,7 +546,7 @@ def _play_on_speakers(
 
     devices: dict = {}
     try:
-        devices = _resolve_devices(speakers, enabled, prayer_name)
+        devices = _resolve_devices(speakers, enabled, None if event_type == "prayer_reminder" else prayer_name)
 
         heartbeat_lock = threading.Lock()
         heartbeat_sent = False
@@ -598,14 +619,16 @@ def _play_bluetooth(speaker, audio_file, volume, prayer_name, event_type, *, fol
     )
 
 
-def _play_cast(audio_file, config, event_label, prayer_name, event_type):
+def _play_cast(audio_file, config, event_label, prayer_name, event_type, **options):
     local_ip = _get_local_ip()
     if local_ip is None:
         return
     web_port = os.getenv("WEB_PORT", "5000")
     media_url = f"http://{local_ip}:{web_port}/audio/{audio_file}"
     logger.info("%s – playing %s", event_label, media_url)
-    _play_on_speakers(media_url, config, event_label, prayer_name=prayer_name, event_type=event_type)
+    _play_on_speakers(
+        media_url, config, event_label, prayer_name=prayer_name, event_type=event_type, **options,
+    )
 
 
 def _do_trigger(
@@ -614,6 +637,7 @@ def _do_trigger(
     event_type: str,
     event_label: str,
     audio_file: str | None,
+    prayer_date: datetime.date | None = None,
 ) -> None:
     """Shared body for adhan/iqamah/sela triggers.
 
@@ -627,9 +651,11 @@ def _do_trigger(
             logger.info("Skipping %s – Do Not Disturb is active", event_label)
             return
 
+        if event_type == "prayer_reminder" and not reminder_settings(config)[prayer_name]["enabled"]:
+            return
+
         if event_type == "adhan":
             audio_file = _resolve_audio_file(prayer_name, config)
-        # iqamah/sela pass their audio_file in already
 
         if not audio_file:
             logger.error("Skipping %s – no audio file available", event_label)
@@ -639,6 +665,7 @@ def _do_trigger(
             logger.warning("Audio file missing for %s: %s", event_label, audio_file)
             return
 
+        cast_options = {"prayer_date": prayer_date} if prayer_date is not None else {}
         speaker = config.get("bluetooth_speaker") or {}
         if speaker.get("enabled") and speaker.get("address"):
             with ThreadPoolExecutor(max_workers=1) as executor:
@@ -647,10 +674,10 @@ def _do_trigger(
                     prayer_name, event_type,
                     followup=EZAN_DUA_AUDIO if _ezan_dua_available(config, event_type, prayer_name) else None,
                 )
-                _play_cast(audio_file, config, event_label, prayer_name, event_type)
+                _play_cast(audio_file, config, event_label, prayer_name, event_type, **cast_options)
                 bluetooth.result()
         else:
-            _play_cast(audio_file, config, event_label, prayer_name, event_type)
+            _play_cast(audio_file, config, event_label, prayer_name, event_type, **cast_options)
 
 
 def trigger_adhan(prayer_name: str) -> None:
@@ -681,6 +708,13 @@ def trigger_iqamah(prayer_name: str) -> None:
         event_type="iqamah",
         event_label=f"Iqamah ({prayer_name})",
         audio_file=audio_file,
+    )
+
+
+def trigger_prayer_reminder(prayer_name: str, prayer_date: datetime.date) -> None:
+    _do_trigger(
+        prayer_name, event_type="prayer_reminder", event_label=f"Prayer reminder ({prayer_name})",
+        audio_file=REMINDER_AUDIO, prayer_date=prayer_date,
     )
 
 
@@ -850,6 +884,31 @@ class AdhanSchedulerService:
         except Exception as exc:
             logger.error("Error checking config change: %s", exc)
 
+    def _schedule_prayer_reminders(self, config, today_times, now):
+        enabled = {prayer for prayer, options in reminder_settings(config).items() if options["enabled"]}
+        if not enabled:
+            return
+
+        today = now.date()
+        times = compute_reminder_times(config, today, today_times, include_isha="Isha" in enabled)
+        dates = [(today, times, enabled)]
+        if "Isha" in enabled:
+            yesterday = today - datetime.timedelta(days=1)
+            yesterday_times = _reminder_prayer_times(config, yesterday)
+            previous = reminder_times(config, yesterday, yesterday_times, today_times.get("Fajr"))
+            dates.append((yesterday, previous, {"Isha"}))
+
+        for date, times, prayers in dates:
+            for prayer, run_at in times.items():
+                if prayer not in prayers or run_at <= now:
+                    continue
+                job_id = f"prayer_reminder_{date}_{prayer}"
+                self.scheduler.add_job(
+                    trigger_prayer_reminder, "date", run_date=run_at, args=[prayer, date],
+                    id=job_id, replace_existing=True, misfire_grace_time=30,
+                )
+                self._job_ids.append(job_id)
+
     def schedule_today(self) -> None:
         """Remove old prayer jobs and schedule today's prayers."""
         for jid in self._job_ids:
@@ -914,6 +973,8 @@ class AdhanSchedulerService:
                 prayer, pt.strftime("%H:%M:%S"),
                 prewarm_time.strftime("%H:%M:%S"), PREWARM_SECONDS,
             )
+
+        self._schedule_prayer_reminders(config, times, now)
 
         if config.get("iqamah_enabled", False):
             iqamah_times = compute_iqamah_times(config, times)

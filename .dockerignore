@@ -6,3 +6,4 @@ __pycache__
 .env
 .venv
 audio/ezan_duasi.mp3
+hardware

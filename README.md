@@ -8,10 +8,10 @@ Bilal runs on a Raspberry Pi and plays the call to prayer on Google Nest and Goo
 
 - **Automatic prayer time calculation** using the `adhan` library with 13+ calculation methods
 - **Chromecast/Google Nest discovery** via mDNS – plays `.mp3` files from local storage
-- **Per-speaker Adhan + Iqamah schedules** with day-of-week control
+- **Per-speaker Adhan and Iqamah schedules**, with optional Ezan duası and prayer window reminders
 - **Playback log** per speaker (7-day retention, auto-pruned)
 - **IP-based auto-location** on first boot (ipapi / ipinfo fallback)
-- **Mobile-responsive dashboard** (Flask + Tailwind CSS) with password protection
+- **Password-protected dashboard** with seven languages and a mobile layout
 - **Dockerized** with multi-arch CI/CD (ARM64 for Pi, AMD64 for dev)
 - **Auto-updates** via Watchtower pulling from GitHub Container Registry (GHCR)
 - **Security hardened** – non-root containers, SSH lockdown, UFW firewall
@@ -95,6 +95,10 @@ Open `http://<pi-ip-address>:5000` in your browser. On first visit, you'll be as
 ## Gifting a Pi
 
 Use the [gift setup runbook](docs/DEPLOYMENT-RUNBOOK.md). Set up the Pi on a trusted 2.4 GHz network, create a unique dashboard password, and save the recipient's Wi-Fi profile before handoff. For remote support, enroll the device with a one-off tagged Tailscale key and verify that its tailnet access is limited to the intended maintenance connections.
+
+## Minaret enclosure
+
+The [print and assembly guide](hardware/minaret/Print-and-assembly.pdf) covers the Raspberry Pi Zero 2 W enclosure. The [print kit](hardware/minaret/Bilal-print-kit.zip) includes the 3MF project and individual STL files.
 
 ## Configuration
 

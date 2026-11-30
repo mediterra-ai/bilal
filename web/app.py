@@ -48,7 +48,13 @@ from config import (  # noqa: E402
 )
 from discovery import discover_chromecasts, get_device_metadata  # noqa: E402
 from geolocation import detect_location, geocode_address  # noqa: E402
-from adhan_scheduler import compute_prayer_times, compute_iqamah_times, validate_audio_files  # noqa: E402
+from adhan_scheduler import (  # noqa: E402
+    compute_iqamah_times,
+    compute_prayer_times,
+    compute_reminder_times,
+    validate_audio_files,
+)
+from prayer_reminders import MAX_LEAD, MIN_LEAD, reminder_settings, valid_lead  # noqa: E402
 import playback_log  # noqa: E402
 import diskspace  # noqa: E402
 import bluetooth_output  # noqa: E402
@@ -395,6 +401,7 @@ def dashboard():
     raw_times = {}
     times = {}
     iqamah_times = {}
+    reminder_clock = {}
     next_prayer = None
 
     if config.get("latitude") is not None:
@@ -409,6 +416,10 @@ def dashboard():
         # Iqamah times (only for the five prayers, not Sunrise)
         iq_raw = compute_iqamah_times(config, raw_times)
         iqamah_times = {k: v.strftime(clock_format) for k, v in iq_raw.items()}
+
+        for prayer, when in compute_reminder_times(config, now.date(), raw_times).items():
+            clock = when.strftime(clock_format)
+            reminder_clock[prayer] = translate("Next day, {time}", time=clock) if when.date() > now.date() else clock
 
         # Next prayer countdown (ISO string for JS)
         for prayer in PRAYER_NAMES:
@@ -430,6 +441,10 @@ def dashboard():
         config=config,
         prayer_times=times,
         iqamah_times=iqamah_times,
+        prayer_reminders=reminder_settings(config),
+        reminder_clock=reminder_clock,
+        reminder_min_lead=MIN_LEAD,
+        reminder_max_lead=MAX_LEAD,
         prayer_names=PRAYER_NAMES,
         prayer_icons=PRAYER_ICONS,
         methods=CALCULATION_METHODS,
@@ -477,6 +492,17 @@ def _valid_ezan_dua_prayers(value) -> bool:
     return isinstance(value, dict) and all(
         prayer in PRAYER_NAMES and isinstance(enabled, bool)
         for prayer, enabled in value.items()
+    )
+
+
+def _valid_prayer_reminders(value) -> bool:
+    return isinstance(value, dict) and all(
+        prayer in PRAYER_NAMES
+        and isinstance(entry, dict)
+        and set(entry) == {"enabled", "minutes_before"}
+        and isinstance(entry["enabled"], bool)
+        and valid_lead(entry["minutes_before"])
+        for prayer, entry in value.items()
     )
 
 
@@ -591,6 +617,14 @@ def update_config():
         else:
             existing = config.get("ezan_dua_prayers")
             config["ezan_dua_prayers"] = dict(existing if isinstance(existing, dict) else {}, **changes)
+
+    if "prayer_reminders" in data:
+        changes = data["prayer_reminders"]
+        if not _valid_prayer_reminders(changes):
+            errors.append("Choose valid reminder times.")
+        else:
+            existing = config.get("prayer_reminders")
+            config["prayer_reminders"] = dict(existing if isinstance(existing, dict) else {}, **changes)
 
     # Friday Sela
     if "friday_sela_enabled" in data:
@@ -1155,12 +1189,15 @@ def api_config_import():
     safe_keys = {
         "latitude", "longitude", "timezone", "city", "country",
         "calculation_method", "volume", "skip_prayers",
-        "adhan_audio_files", "ezan_dua_enabled", "ezan_dua_prayers",
+        "adhan_audio_files", "ezan_dua_enabled", "ezan_dua_prayers", "prayer_reminders",
         "iqamah_offsets", "iqamah_enabled", "iqamah_audio_file",
         "dnd_enabled", "dnd_start", "dnd_end",
     }
     if "ezan_dua_prayers" in data and not _valid_ezan_dua_prayers(data["ezan_dua_prayers"]):
         return jsonify(error="Choose valid prayers for Ezan duası."), 400
+
+    if "prayer_reminders" in data and not _valid_prayer_reminders(data["prayer_reminders"]):
+        return jsonify(error="Choose valid reminder times."), 400
 
     config = load_config()
     imported = 0

@@ -609,6 +609,33 @@
         <button class="btn block" style="margin-top:18px" id="save-offsets">{{ icon('clock', 15) }} {{ t("Save iqamah settings") }}</button>
       </div>
 
+      <form class="panel" id="prayer-reminders" aria-labelledby="reminder-heading">
+        <div class="panel-h">{{ icon('clock') }} <span id="reminder-heading">{{ t("Prayer window reminders") }}</span></div>
+        <p class="pane-sub">{{ t("Get a short reminder while there is still time to pray. Quiet hours apply.") }}</p>
+        {% set windows = {'Fajr':'Before sunrise', 'Dhuhr':'Before Asr', 'Asr':'Before estimated kerahat', 'Maghrib':'Before Isha', 'Isha':'Before the midpoint of the night'} %}
+        <div class="reminder-list">
+          {% for prayer in prayer_names %}
+          {% set setting = prayer_reminders[prayer] %}
+          <div class="reminder-row" data-reminder-row="{{ prayer }}">
+            <div>
+              <strong>{{ t(prayer) }}</strong>
+              <div class="pane-sub">{{ t(windows[prayer]) }}</div>
+            </div>
+            <label class="reminder-lead">
+              <span>{{ t("Minutes before") }}</span>
+              <input type="number" class="inp reminder-minutes" required min="{{ reminder_min_lead }}" max="{{ reminder_max_lead }}" value="{{ setting.minutes_before }}" aria-label='{{ t("{prayer} reminder lead time in minutes", prayer=t(prayer)) }}'>
+            </label>
+            <div class="reminder-time">
+              <span>{{ t("Reminder time") }}</span>
+              <bdi>{{ reminder_clock.get(prayer, t("Unavailable")) }}</bdi>
+            </div>
+            <button type="button" class="sw{% if not setting.enabled %} off{% endif %}" role="switch" data-reminder-prayer="{{ prayer }}" aria-label='{{ t("Remind me about {prayer}", prayer=t(prayer)) }}' aria-checked="{{ 'true' if setting.enabled else 'false' }}"></button>
+          </div>
+          {% endfor %}
+        </div>
+        <button class="btn block" type="submit">{{ t("Save reminders") }}</button>
+      </form>
+
       <div class="row2">
         <div class="panel">
           <div class="panel-h">{{ icon('calendar') }} {{ t("Friday Sela") }}
@@ -1103,7 +1130,9 @@
     $$('.sw').forEach(function (sw) {
       sw.addEventListener('click', function () {
         var newOn = isOff(sw); /* currently off → turning on */
-        if (sw.dataset.duaPrayer || sw.dataset.configKey === 'ezan_dua_enabled') {
+        if (sw.dataset.reminderPrayer) {
+          setOn(sw, newOn);
+        } else if (sw.dataset.duaPrayer || sw.dataset.configKey === 'ezan_dua_enabled') {
           const controls = $$('[data-dua-prayer], [data-config-key="ezan_dua_enabled"]').filter(control => !control.disabled);
           const change = sw.dataset.duaPrayer
             ? {ezan_dua_prayers: {[sw.dataset.duaPrayer]: newOn}}
@@ -1137,6 +1166,24 @@
           saveConfig({ skip_prayers: skip }, newOn ? t("{prayer} on", {prayer: t(sw.dataset.skipPrayer)}) : t("{prayer} skipped", {prayer: t(sw.dataset.skipPrayer)}));
         }
       });
+    });
+
+    const reminderForm = $('#prayer-reminders');
+    reminderForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = reminderForm.querySelector('[type=submit]');
+      if (button.disabled) return;
+      const changes = {};
+      const controls = [...reminderForm.querySelectorAll('button, input')];
+      for (const row of reminderForm.querySelectorAll('[data-reminder-row]')) {
+        changes[row.dataset.reminderRow] = {
+          enabled: !isOff(row.querySelector('[data-reminder-prayer]')),
+          minutes_before: row.querySelector('.reminder-minutes').valueAsNumber
+        };
+      }
+      controls.forEach(control => { control.disabled = true; });
+      if (await saveConfig({prayer_reminders: changes}, t("Saved"))) location.reload();
+      else controls.forEach(control => { control.disabled = false; });
     });
 
     /* ---------- countdown ---------- */
@@ -1485,7 +1532,7 @@
       try { when.textContent = new Date(entry.ts).toLocaleString(document.documentElement.lang, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
       catch (e) { when.textContent = entry.ts || ''; }
       row.appendChild(when);
-      var ev = document.createElement('span'); ev.className = 'ev'; var eventName = t({ezan_dua: 'Ezan duası', adhan: 'Adhan', iqamah: 'Iqamah', friday_sela: 'Friday Sela', test: 'Test'}[entry.event] || entry.event); ev.textContent = entry.prayer ? (eventName + ' · ' + t(entry.prayer)) : eventName; row.appendChild(ev);
+      var ev = document.createElement('span'); ev.className = 'ev'; var eventName = t({ezan_dua: 'Ezan duası', prayer_reminder: 'Prayer reminder', adhan: 'Adhan', iqamah: 'Iqamah', friday_sela: 'Friday Sela', test: 'Test'}[entry.event] || entry.event); ev.textContent = entry.prayer ? (eventName + ' · ' + t(entry.prayer)) : eventName; row.appendChild(ev);
       var st = document.createElement('span'); st.className = 'st ' + (entry.ok ? 'ok' : 'fail');
       st.textContent = entry.ok ? (entry.verified_completion ? t("Finished") : t("Started")) : t("Failed");
       row.appendChild(st);

@@ -46,7 +46,22 @@ GoogleService-Info.plist
 serviceAccountKey.json
 .firebase/
 
-# Local session notes / scratch files (never committed)
+# Private workspace files
+.codex/
+.claude/
+.agents/
+.memory/
+memories/
+MEMORY.md
+memory.md
+STATUS.md
+STATE.md
+LOG.md
+HANDOFF.md
+TASK-NOTES.md
+AGENTS.md
+CLAUDE.md
+/.docsguard.json
 SESSION-NOTES.md
 *.session.md
 .scratch/

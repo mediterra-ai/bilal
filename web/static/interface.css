@@ -213,3 +213,25 @@ html[dir="rtl"] .bil { --font-body: system-ui, sans-serif; }
   border-radius: 11px;
 }
 .bil .dua-prayer label { min-width: 0; overflow-wrap: anywhere; }
+
+.bil .reminder-list { margin: 14px 0; }
+.bil .reminder-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(92px, .6fr) minmax(100px, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-block-end: 1px solid var(--hair);
+}
+.bil .reminder-row:last-child { border-block-end: 0; }
+.bil .reminder-lead, .bil .reminder-time { display: grid; gap: 4px; }
+.bil .reminder-lead span, .bil .reminder-time span { color: var(--muted); font-size: 12px; }
+.bil .reminder-time bdi { font-weight: 600; }
+
+@media (max-width: 580px) {
+  .bil .reminder-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+  .bil .reminder-row > :first-child { grid-column: 1 / 3; }
+  .bil .reminder-row > .sw { grid-column: 3; grid-row: 1; }
+  .bil .reminder-lead { grid-row: 2; }
+  .bil .reminder-time { grid-column: 2 / 4; grid-row: 2; }
+}
