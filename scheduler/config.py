@@ -20,6 +20,25 @@ class ConfigWriteError(OSError):
 CONFIG_DIR = Path(os.getenv("CONFIG_DIR", "/data"))
 CONFIG_FILE = CONFIG_DIR / "config.json"
 AUDIO_DIR = Path(os.getenv("AUDIO_DIR", "/audio"))
+DEFAULT_IQAMAH_AUDIO = "iqamah_soft_tap.mp3"
+EZAN_DUA_AUDIO = "ezan_duasi.mp3"
+
+
+def valid_iqamah_filename(filename: object) -> bool:
+    return (
+        isinstance(filename, str)
+        and filename.endswith(".mp3")
+        and not any(char in filename for char in ("/", "\\", "\0"))
+    )
+
+
+def resolve_iqamah_audio(filename: object, audio_dir: Path) -> str | None:
+    if valid_iqamah_filename(filename) and (audio_dir / filename).is_file():
+        return filename
+    if (audio_dir / DEFAULT_IQAMAH_AUDIO).is_file():
+        return DEFAULT_IQAMAH_AUDIO
+    return None
+
 
 DEFAULT_CONFIG = {
     "latitude": None,
@@ -46,7 +65,8 @@ DEFAULT_CONFIG = {
     "iqamah_offsets": {"Fajr": 20, "Dhuhr": 15, "Asr": 15, "Maghrib": 5, "Isha": 15},
     # Iqamah audio notification
     "iqamah_enabled": False,
-    "iqamah_audio_file": "iqamah_bell.mp3",
+    "iqamah_audio_file": DEFAULT_IQAMAH_AUDIO,
+    "ezan_dua_enabled": False,
     # Friday Sela — plays before Jummah (Friday Dhuhr) only
     "friday_sela_enabled": False,
     "friday_sela_audio_file": "sela_cuma_huseyni_1.mp3",

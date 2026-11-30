@@ -11,6 +11,7 @@ htmlcov/
 
 # Audio
 !audio/.gitkeep
+/audio/ezan_duasi.mp3
 
 # Runtime state (contains passwords, tokens, prayer config)
 *.db

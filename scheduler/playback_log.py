@@ -3,7 +3,7 @@
 Each playback attempt writes one line per speaker:
 
     {"ts": "2026-04-20T05:30:02.113+00:00",
-     "event": "adhan" | "iqamah" | "friday_sela" | "test",
+     "event": "adhan" | "iqamah" | "friday_sela" | "ezan_dua" | "test",
      "prayer": "Fajr",
      "speaker": "Downstairs display",
      "ok": true,
