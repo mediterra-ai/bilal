@@ -1,0 +1,276 @@
+en|tr|ar|fr|es|nl|de
+Add Wi-Fi networks from the Raspberry Pi.|Wi-Fi ağlarını Raspberry Pi üzerinden ekleyin.|أضف شبكات واي فاي من راسبيري باي.|Ajoutez les réseaux Wi-Fi depuis le Raspberry Pi.|Añade redes wifi desde la Raspberry Pi.|Voeg wifi-netwerken toe via de Raspberry Pi.|Füge WLAN-Netze am Raspberry Pi hinzu.
+Add an Ezan duası recording to turn this on.|Açmak için bir ezan duası kaydı ekleyin.|أضف تسجيلاً لدعاء الأذان لتفعيل هذا الخيار.|Ajoutez un enregistrement de l’invocation pour activer cette option.|Añade una grabación de la súplica para activar esta opción.|Voeg een opname van de dua toe om dit in te schakelen.|Füge eine Aufnahme des Bittgebets hinzu, um dies zu aktivieren.
+Add speakers in the Speakers tab.|Hoparlörler sekmesinden hoparlör ekleyin.|أضف مكبرات صوت من تبويب مكبرات الصوت.|Ajoutez des enceintes dans l’onglet Enceintes.|Añade altavoces en la pestaña Altavoces.|Voeg luidsprekers toe op het tabblad Luidsprekers.|Füge Lautsprecher im Tab Lautsprecher hinzu.
+Adhan|Ezan|الأذان|Adhan|Adhan|Adhan|Adhan
+Adhan recitation|Ezan kaydı|تلاوة الأذان|Récitation de l’adhan|Recitación del adhan|Adhan-opname|Adhan-Aufnahme
+Adjust each speaker below to give it its own volume.|Her hoparlörün sesini aşağıdan ayrı ayarlayın.|اضبط مستوى صوت كل مكبر على حدة أدناه.|Réglez le volume de chaque enceinte ci-dessous.|Ajusta por separado el volumen de cada altavoz.|Stel hieronder het volume per luidspreker in.|Stelle unten die Lautstärke jedes Lautsprechers einzeln ein.
+Any device named “{name}”|“{name}” adlı herhangi bir cihaz|أي جهاز باسم «{name}»|Tout appareil nommé « {name} »|Cualquier dispositivo llamado «{name}»|Elk apparaat met de naam ‘{name}’|Jedes Gerät namens „{name}“
+Appearance|Görünüm|المظهر|Apparence|Apariencia|Weergave|Darstellung
+Appearance, location, and how prayer times are calculated.|Görünümü, konumu ve namaz vakti hesabını ayarlayın.|اضبط المظهر والموقع وطريقة حساب أوقات الصلاة.|Réglez l’apparence, le lieu et le calcul des horaires.|Ajusta la apariencia, la ubicación y el cálculo de horarios.|Stel de weergave, locatie en gebedstijdenberekening in.|Stelle Darstellung, Standort und Gebetszeitberechnung ein.
+Apply language|Dili uygula|تطبيق اللغة|Appliquer la langue|Aplicar idioma|Taal toepassen|Sprache übernehmen
+Apply to all speakers|Tüm hoparlörlere uygula|تطبيق على كل مكبرات الصوت|Appliquer à toutes les enceintes|Aplicar a todos los altavoces|Toepassen op alle luidsprekers|Auf alle Lautsprecher anwenden
+Asr|İkindi|العصر|Asr|Asr|Asr|Asr
+Audio connecting|Ses bağlanıyor|جارٍ توصيل الصوت|Connexion audio en cours|Conectando audio|Audio wordt verbonden|Audioverbindung wird aufgebaut
+Audio stopped advancing|Ses ilerlemeyi durdurdu|توقف تقدم الصوت|La lecture s’est figée|La reproducción se estancó|Het afspelen liep vast|Wiedergabe blieb stehen
+Auto-detect from IP|IP’den bul|تحديد الموقع عبر عنوان IP|Détecter via l’adresse IP|Detectar por IP|Detecteren via IP|Per IP ermitteln
+Begins in|Kalan süre|يبدأ بعد|Dans|Empieza en|Begint over|Beginnt in
+Bell|Zil|جرس|Cloche|Campana|Bel|Glocke
+Bilâl minaret|Bilâl minaresi|مئذنة بلال|Minaret de Bilâl|Minarete de Bilâl|Minaret van Bilâl|Minarett von Bilâl
+Bluetooth operation timed out. Try again.|Bluetooth işlemi zaman aşımına uğradı. Tekrar deneyin.|انتهت مهلة البلوتوث. حاول مجددًا.|Délai Bluetooth dépassé. Réessayez.|Se agotó el tiempo de espera de Bluetooth. Inténtalo de nuevo.|Bluetooth reageerde niet op tijd. Probeer opnieuw.|Bluetooth-Zeitlimit erreicht. Versuche es erneut.
+Bluetooth service unavailable|Bluetooth kullanılamıyor|البلوتوث غير متاح|Bluetooth indisponible|Bluetooth no disponible|Bluetooth niet beschikbaar|Bluetooth nicht verfügbar
+Bluetooth speaker|Bluetooth hoparlör|مكبر صوت بلوتوث|Enceinte Bluetooth|Altavoz Bluetooth|Bluetooth-luidspreker|Bluetooth-Lautsprecher
+Calculation method|Hesaplama yöntemi|طريقة الحساب|Méthode de calcul|Método de cálculo|Berekeningsmethode|Berechnungsmethode
+Calling on|Ezan çalınan hoparlörler|مكبرات الأذان|Enceintes de diffusion|Altavoces del adhan|Luidsprekers voor de adhan|Lautsprecher für den Adhan
+Change speaker|Hoparlörü değiştir|تغيير مكبر الصوت|Changer d’enceinte|Cambiar de altavoz|Luidspreker wijzigen|Lautsprecher wechseln
+Checking…|Kontrol ediliyor…|جارٍ التحقق…|Vérification…|Comprobando…|Controleren…|Wird geprüft…
+Chime|Çan sesi|رنين|Carillon|Repique|Klokkenspel|Klang
+Choose a recitation for each prayer.|Her namaz için bir ezan kaydı seçin.|اختر تلاوة لكل صلاة.|Choisissez une récitation pour chaque prière.|Elige una recitación para cada oración.|Kies een opname per gebed.|Wähle für jedes Gebet eine Aufnahme.
+City|Şehir|المدينة|Ville|Ciudad|Plaats|Stadt
+Clear all|Tümünü temizle|مسح الكل|Tout effacer|Borrar todo|Alles wissen|Alles löschen
+Close playback log|Çalma geçmişini kapat|إغلاق سجل التشغيل|Fermer l’historique|Cerrar el historial|Afspeelgeschiedenis sluiten|Wiedergabeverlauf schließen
+Completion not confirmed|Bitiş doğrulanamadı|لم يتأكد اكتمال التشغيل|Fin de lecture non confirmée|Fin de reproducción sin confirmar|Voltooiing niet bevestigd|Wiedergabeende nicht bestätigt
+Connect a Bluetooth speaker first.|Önce bir Bluetooth hoparlör bağlayın.|صل مكبر صوت بلوتوث أولًا.|Connectez d’abord une enceinte Bluetooth.|Conecta primero un altavoz Bluetooth.|Verbind eerst een Bluetooth-luidspreker.|Verbinde zuerst einen Bluetooth-Lautsprecher.
+Connect speakers and choose when they play.|Hoparlörleri bağlayın ve çalma zamanlarını seçin.|صل مكبرات الصوت وحدد أوقات تشغيلها.|Connectez les enceintes et choisissez leurs horaires.|Conecta altavoces y elige cuándo se usan.|Verbind luidsprekers en kies wanneer ze afspelen.|Verbinde Lautsprecher und wähle ihre Wiedergabezeiten.
+Connected|Bağlı|متصل|Connecté|Conectado|Verbonden|Verbunden
+Connection unknown|Bağlantı durumu bilinmiyor|حالة الاتصال غير معروفة|Connexion inconnue|Conexión desconocida|Verbinding onbekend|Verbindungsstatus unbekannt
+Contacting OpenStreetMap…|OpenStreetMap’e bağlanılıyor…|جارٍ الاتصال بـ OpenStreetMap…|Connexion à OpenStreetMap…|Conectando con OpenStreetMap…|Verbinding met OpenStreetMap…|Verbindung zu OpenStreetMap…
+Could not detect location from IP|IP’den konum bulunamadı|تعذر تحديد الموقع عبر عنوان IP|Lieu introuvable via l’IP|No se pudo detectar la ubicación por IP|Locatie niet gevonden via IP|Standort konnte nicht per IP ermittelt werden
+Could not remove {name}|{name} kaldırılamadı|تعذرت إزالة {name}|Impossible de retirer {name}|No se pudo quitar {name}|Kan {name} niet verwijderen|{name} konnte nicht entfernt werden
+Could not unpair the speaker. Try again.|Hoparlörün eşleştirmesi kaldırılamadı. Tekrar deneyin.|تعذر إلغاء إقران مكبر الصوت. حاول مجددًا.|Impossible de dissocier l’enceinte. Réessayez.|No se pudo desvincular el altavoz. Inténtalo otra vez.|Ontkoppelen mislukt. Probeer opnieuw.|Entkoppeln fehlgeschlagen. Versuche es erneut.
+Country|Ülke|البلد|Pays|País|Land|Land
+Create password|Şifre oluştur|إنشاء كلمة مرور|Créer un mot de passe|Crear contraseña|Wachtwoord maken|Passwort erstellen
+Custom|Özel|مخصص|Personnalisé|Personalizado|Aangepast|Benutzerdefiniert
+Dark|Koyu|داكن|Sombre|Oscuro|Donker|Dunkel
+Dashboard|Kontrol paneli|لوحة التحكم|Tableau de bord|Panel|Dashboard|Übersicht
+Decrease {prayer} iqamah offset|{prayer} kamet gecikmesini azalt|تقليل مهلة إقامة {prayer}|Réduire le délai d’iqama pour {prayer}|Reducir la espera antes de la iqama de {prayer}|Iqamah-wachttijd voor {prayer} verkorten|Iqama-Wartezeit für {prayer} verkürzen
+Default|Varsayılan|افتراضي|Par défaut|Predeterminado|Standaard|Standard
+Default volume|Varsayılan ses düzeyi|مستوى الصوت الافتراضي|Volume par défaut|Volumen predeterminado|Standaardvolume|Standardlautstärke
+Default volume saved|Varsayılan ses kaydedildi|حُفظ مستوى الصوت الافتراضي|Volume par défaut enregistré|Volumen predeterminado guardado|Standaardvolume opgeslagen|Standardlautstärke gespeichert
+Delete all playback log entries for every speaker?|Tüm hoparlörlerin çalma geçmişi silinsin mi?|حذف كل سجلات التشغيل لجميع مكبرات الصوت؟|Effacer l’historique de toutes les enceintes ?|¿Borrar el historial de todos los altavoces?|Afspeelgeschiedenis van alle luidsprekers wissen?|Wiedergabeverlauf aller Lautsprecher löschen?
+Detected: {location}|Tespit edildi: {location}|الموقع المحدد: {location}|Lieu détecté : {location}|Ubicación detectada: {location}|Gedetecteerd: {location}|Ermittelt: {location}
+Determines Fajr and Isha twilight angles. ISNA suits most of North America.|Sabah ve yatsı için alacakaranlık açılarını belirler. ISNA, Kuzey Amerika’nın çoğunda kullanılır.|تحدد زوايا الشفق للفجر والعشاء. تناسب طريقة ISNA معظم أمريكا الشمالية.|Définit les angles du crépuscule pour Fajr et Icha. ISNA convient à la majeure partie de l’Amérique du Nord.|Determina los ángulos crepusculares de Fajr e Isha. ISNA es adecuada para gran parte de Norteamérica.|Bepaalt de schemerhoeken voor Fajr en Isha. ISNA past bij het grootste deel van Noord-Amerika.|Bestimmt die Dämmerungswinkel für Fajr und Ischa. ISNA eignet sich für weite Teile Nordamerikas.
+Dhuhr|Öğle|الظهر|Dhohr|Dhuhr|Dhuhr|Dhuhr
+Disconnected|Bağlantı kesildi|غير متصل|Déconnecté|Desconectado|Niet verbonden|Getrennt
+Discover Google Cast speakers on your network.|Ağdaki Google Cast hoparlörlerini bulun.|ابحث عن مكبرات Google Cast في شبكتك.|Recherchez les enceintes Google Cast sur votre réseau.|Busca altavoces Google Cast en tu red.|Zoek Google Cast-luidsprekers op je netwerk.|Suche nach Google-Cast-Lautsprechern im Netzwerk.
+Discover speakers|Hoparlörleri bul|البحث عن مكبرات الصوت|Rechercher des enceintes|Buscar altavoces|Luidsprekers zoeken|Lautsprecher suchen
+Discover speakers to identify this device.|Bu cihazı tanımak için hoparlörleri yeniden tarayın.|ابحث عن مكبرات الصوت لتحديد هذا الجهاز.|Recherchez les enceintes pour identifier cet appareil.|Busca altavoces para identificar este dispositivo.|Zoek luidsprekers om dit apparaat te herkennen.|Suche nach Lautsprechern, um dieses Gerät zu erkennen.
+Discovery failed|Tarama başarısız|تعذر العثور على الأجهزة|Échec de la recherche|Error de búsqueda|Zoeken mislukt|Suche fehlgeschlagen
+Do Not Disturb|Rahatsız Etmeyin|عدم الإزعاج|Ne pas déranger|No molestar|Niet storen|Nicht stören
+Double tap|Çift vuruş|نقرتان|Deux coups|Doble toque|Dubbele tik|Doppeltes Klopfen
+Edit prayer schedule|Namaz programını düzenle|تعديل جدول الصلاة|Modifier les horaires|Editar horario de oración|Gebedsschema bewerken|Gebetsplan bearbeiten
+Enable {name}|{name} etkinleştir|تفعيل {name}|Activer {name}|Activar {name}|{name} inschakelen|{name} aktivieren
+Ended early|Erken sona erdi|انتهى مبكرًا|Lecture écourtée|Terminó antes de tiempo|Voortijdig gestopt|Vorzeitig beendet
+Enter an address first.|Önce bir adres girin.|أدخل عنوانًا أولًا.|Saisissez d’abord une adresse.|Introduce una dirección primero.|Voer eerst een adres in.|Gib zuerst eine Adresse ein.
+Entries cleared: {count}|Silinen kayıt: {count}|السجلات المحذوفة: {count}|Entrées effacées : {count}|Entradas borradas: {count}|Gewiste vermeldingen: {count}|Gelöschte Einträge: {count}
+Entries: {count}|Kayıt: {count}|السجلات: {count}|Entrées : {count}|Entradas: {count}|Vermeldingen: {count}|Einträge: {count}
+Ezan duası|Ezan duası|دعاء الأذان|Invocation après l’adhan|Súplica tras el adhan|Dua na de adhan|Bittgebet nach dem Adhan
+Failed|Başarısız|فشل|Échec|Falló|Mislukt|Fehlgeschlagen
+Failed to apply|Uygulanamadı|تعذر التطبيق|Application impossible|No se pudo aplicar|Toepassen mislukt|Anwenden fehlgeschlagen
+Failed to clear logs|Geçmiş silinemedi|تعذر مسح السجل|Impossible d’effacer l’historique|No se pudo borrar el historial|Geschiedenis wissen mislukt|Verlauf konnte nicht gelöscht werden
+Failed to load logs.|Geçmiş yüklenemedi.|تعذر تحميل السجل.|Impossible de charger l’historique.|No se pudo cargar el historial.|Geschiedenis laden mislukt.|Verlauf konnte nicht geladen werden.
+Fajr|Sabah|الفجر|Fajr|Fajr|Fajr|Fajr
+Fajr has its own recitation.|Sabah ezanının ayrı bir kaydı vardır.|للفجر تلاوة خاصة.|Fajr a sa propre récitation.|Fajr tiene su propia recitación.|Fajr heeft een eigen opname.|Fajr hat eine eigene Aufnahme.
+Find a speaker|Hoparlör bul|العثور على مكبر صوت|Trouver une enceinte|Buscar un altavoz|Luidspreker zoeken|Lautsprecher finden
+Find {name} by|{name} için tanıma yöntemi|العثور على {name} حسب|Identifier {name} par|Identificar {name} por|{name} herkennen aan|{name} erkennen anhand
+Finished|Tamamlandı|اكتمل|Terminé|Completado|Voltooid|Abgeschlossen
+Follow the Adhan schedule for this speaker.|Bu hoparlörün ezan programını izle.|اتبع جدول الأذان لهذا المكبر.|Suivre les horaires de l’adhan de cette enceinte.|Seguir el horario del adhan de este altavoz.|Volg het adhan-schema van deze luidspreker.|Dem Adhan-Plan dieses Lautsprechers folgen.
+Found: {location}|Bulundu: {location}|تم العثور على: {location}|Lieu trouvé : {location}|Ubicación encontrada: {location}|Gevonden: {location}|Gefunden: {location}
+Free up storage. Space available: {percent}% ({free}).|Depolama alanı açın. Boş alan: %{percent} ({free}).|حرر مساحة تخزين. المساحة المتاحة: {percent}٪ ({free}).|Libérez de l’espace. Disponible : {percent} % ({free}).|Libera espacio. Disponible: {percent} % ({free}).|Maak opslagruimte vrij. Beschikbaar: {percent}% ({free}).|Gib Speicherplatz frei. Verfügbar: {percent} % ({free}).
+Friday|Cuma|الجمعة|Vendredi|Viernes|Vrijdag|Freitag
+Friday Sela|Cuma selası|نداء الجمعة|Annonce du vendredi|Anuncio del viernes|Vrijdagaankondiging|Freitagsankündigung
+Friday Sela recording|Cuma selası kaydı|تسجيل نداء الجمعة|Enregistrement de l’annonce du vendredi|Grabación del anuncio del viernes|Opname van de vrijdagaankondiging|Aufnahme der Freitagsankündigung
+Gentle pulse|Yumuşak atım|نبضة هادئة|Pulsation douce|Pulso suave|Zachte puls|Sanfter Impuls
+Google Cast device|Google Cast cihazı|جهاز Google Cast|Appareil Google Cast|Dispositivo Google Cast|Google Cast-apparaat|Google-Cast-Gerät
+Group|Grup|مجموعة|Groupe|Grupo|Groep|Gruppe
+Hide schedule|Programı gizle|إخفاء الجدول|Masquer les horaires|Ocultar horario|Schema verbergen|Plan ausblenden
+Home Adhan System|Evde ezan sistemi|نظام الأذان المنزلي|Adhan à la maison|Adhan en casa|Adhan thuis|Adhan zu Hause
+Incorrect password.|Şifre yanlış.|كلمة المرور غير صحيحة.|Mot de passe incorrect.|Contraseña incorrecta.|Onjuist wachtwoord.|Falsches Passwort.
+Increase {prayer} iqamah offset|{prayer} kamet gecikmesini artır|زيادة مهلة إقامة {prayer}|Augmenter le délai d’iqama pour {prayer}|Aumentar la espera antes de la iqama de {prayer}|Iqamah-wachttijd voor {prayer} verlengen|Iqama-Wartezeit für {prayer} verlängern
+Iqamah|Kamet|الإقامة|Iqama|Iqama|Iqamah|Iqama
+Iqamah follows the Adhan schedule until you customize it here.|Burada değiştirene kadar kamet ezan programını izler.|تتبع الإقامة جدول الأذان حتى تخصصه هنا.|L’iqama suit les horaires de l’adhan jusqu’à modification ici.|La iqama sigue el horario del adhan hasta que lo cambies aquí.|Iqamah volgt het adhan-schema totdat je het hier aanpast.|Die Iqama folgt dem Adhan-Plan, bis du sie hier anpasst.
+Iqamah reminder sound|Kamet hatırlatma sesi|صوت تذكير الإقامة|Son du rappel d’iqama|Sonido del aviso de iqama|Geluid voor de iqamah-herinnering|Ton für die Iqama-Erinnerung
+Iqamah settings saved|Kamet ayarları kaydedildi|حُفظت إعدادات الإقامة|Réglages d’iqama enregistrés|Ajustes de iqama guardados|Iqamah-instellingen opgeslagen|Iqama-Einstellungen gespeichert
+Iqamah {time} · Speakers: {count}|Kamet {time} · Hoparlör: {count}|الإقامة {time} · مكبرات الصوت: {count}|Iqama {time} · Enceintes : {count}|Iqama {time} · Altavoces: {count}|Iqamah {time} · Luidsprekers: {count}|Iqama {time} · Lautsprecher: {count}
+Isha|Yatsı|العشاء|Icha|Isha|Isha|Ischa
+Language|Dil|اللغة|Langue|Idioma|Taal|Sprache
+Latitude|Enlem|خط العرض|Latitude|Latitud|Breedtegraad|Breitengrad
+Light|Açık|فاتح|Clair|Claro|Licht|Hell
+Loading…|Yükleniyor…|جارٍ التحميل…|Chargement…|Cargando…|Laden…|Wird geladen…
+Location|Konum|الموقع|Lieu|Ubicación|Locatie|Standort
+Location not set. Open Settings.|Konum ayarlanmadı. Ayarları açın.|لم يحدد الموقع. افتح الإعدادات.|Lieu non défini. Ouvrez les réglages.|Ubicación sin configurar. Abre Ajustes.|Locatie ontbreekt. Open Instellingen.|Standort fehlt. Öffne die Einstellungen.
+Logs|Geçmiş|السجل|Historique|Historial|Geschiedenis|Verlauf
+Longitude|Boylam|خط الطول|Longitude|Longitud|Lengtegraad|Längengrad
+Look up|Ara|بحث|Rechercher|Buscar|Zoeken|Suchen
+Look up by address|Adresle ara|البحث بالعنوان|Rechercher par adresse|Buscar por dirección|Zoeken op adres|Nach Adresse suchen
+Lookup failed|Arama başarısız|تعذر البحث|Recherche impossible|Error de búsqueda|Zoeken mislukt|Suche fehlgeschlagen
+Lost Cast connection|Cast bağlantısı kesildi|انقطع اتصال Cast|Connexion Cast perdue|Se perdió la conexión Cast|Cast-verbinding verbroken|Cast-Verbindung verloren
+Low disk space.|Disk alanı az.|مساحة التخزين منخفضة.|Espace disque faible.|Poco espacio en disco.|Weinig schijfruimte.|Wenig Speicherplatz.
+Maghrib|Akşam|المغرب|Maghrib|Maghrib|Maghrib|Maghrib
+Method|Yöntem|الطريقة|Méthode|Método|Methode|Methode
+Minutes before Dhuhr|Öğleden önceki dakika|دقائق قبل الظهر|Minutes avant Dhohr|Minutos antes de Dhuhr|Minuten vóór Dhuhr|Minuten vor Dhuhr
+Missing audio files.|Eksik ses dosyaları var.|ملفات صوتية مفقودة.|Fichiers audio manquants.|Faltan archivos de audio.|Er ontbreken audiobestanden.|Audiodateien fehlen.
+Missing recordings: {files}|Eksik kayıtlar: {files}|التسجيلات المفقودة: {files}|Enregistrements manquants : {files}|Grabaciones faltantes: {files}|Ontbrekende opnamen: {files}|Fehlende Aufnahmen: {files}
+Mode|Mod|الوضع|Mode|Modo|Modus|Modus
+Monday|Pazartesi|الاثنين|Lundi|Lunes|Maandag|Montag
+Mute the Adhan during sleep hours.|Uyku saatlerinde ezanı sessize alır.|يكتم الأذان خلال ساعات النوم.|Coupe l’adhan pendant les heures de sommeil.|Silencia el adhan durante las horas de descanso.|Dempt de adhan tijdens slaapuren.|Schaltet den Adhan während der Schlafzeiten stumm.
+Nearby devices|Yakındaki cihazlar|الأجهزة القريبة|Appareils à proximité|Dispositivos cercanos|Apparaten in de buurt|Geräte in der Nähe
+Network|Ağ|الشبكة|Réseau|Red|Netwerk|Netzwerk
+Network error|Ağ hatası|خطأ في الشبكة|Erreur réseau|Error de red|Netwerkfout|Netzwerkfehler
+Network error during detection|Konum aranırken ağ hatası oluştu|خطأ في الشبكة أثناء تحديد الموقع|Erreur réseau pendant la détection|Error de red durante la detección|Netwerkfout tijdens detectie|Netzwerkfehler bei der Erkennung
+Network error. Enter coordinates manually.|Ağ hatası. Koordinatları elle girin.|خطأ في الشبكة. أدخل الإحداثيات يدويًا.|Erreur réseau. Saisissez les coordonnées manuellement.|Error de red. Introduce las coordenadas manualmente.|Netwerkfout. Voer de coördinaten handmatig in.|Netzwerkfehler. Gib die Koordinaten manuell ein.
+Next Prayer|Sonraki Namaz|الصلاة القادمة|Prochaine prière|Próxima oración|Volgend gebed|Nächstes Gebet
+No audio for {prayer}|{prayer} için kayıt yok|لا يوجد تسجيل لصلاة {prayer}|Aucun enregistrement pour {prayer}|No hay audio para {prayer}|Geen opname voor {prayer}|Keine Aufnahme für {prayer}
+No new devices found. Put your speaker in pairing mode and scan again.|Yeni cihaz bulunamadı. Hoparlörü eşleştirme moduna alın ve tekrar tarayın.|لم يُعثر على أجهزة جديدة. فعّل وضع الإقران في المكبر وأعد البحث.|Aucun nouvel appareil. Activez le jumelage de l’enceinte et relancez la recherche.|No se encontraron dispositivos nuevos. Pon el altavoz en modo de vinculación y vuelve a buscar.|Geen nieuwe apparaten. Zet de luidspreker in de koppelmodus en zoek opnieuw.|Keine neuen Geräte gefunden. Aktiviere den Kopplungsmodus am Lautsprecher und suche erneut.
+No playback attempts recorded yet.|Henüz çalma kaydı yok.|لا توجد محاولات تشغيل مسجلة بعد.|Aucune tentative de lecture enregistrée.|Aún no hay intentos de reproducción registrados.|Nog geen afspeelpogingen geregistreerd.|Noch keine Wiedergabeversuche erfasst.
+No sounds available|Kullanılabilir ses yok|لا توجد أصوات متاحة|Aucun son disponible|No hay sonidos disponibles|Geen geluiden beschikbaar|Keine Töne verfügbar
+No speaker selected|Hoparlör seçilmedi|لم يُحدد مكبر صوت|Aucune enceinte sélectionnée|Ningún altavoz seleccionado|Geen luidspreker geselecteerd|Kein Lautsprecher ausgewählt
+Now|Şimdi|الآن|Maintenant|Ahora|Nu|Jetzt
+On|Açık|مفعّل|Actif|Activo|Aan|An
+Online|Çevrimiçi|متصل بالشبكة|En ligne|En línea|Online|Online
+Pair and connect|Eşleştir ve bağlan|إقران واتصال|Jumeler et connecter|Vincular y conectar|Koppelen en verbinden|Koppeln und verbinden
+Pairing and connecting…|Eşleştiriliyor ve bağlanılıyor…|جارٍ الإقران والاتصال…|Jumelage et connexion…|Vinculando y conectando…|Koppelen en verbinden…|Wird gekoppelt und verbunden…
+Password|Şifre|كلمة المرور|Mot de passe|Contraseña|Wachtwoord|Passwort
+Password must be at least 8 characters.|Şifre en az 8 karakter olmalıdır.|يجب ألا تقل كلمة المرور عن 8 أحرف.|Le mot de passe doit compter au moins 8 caractères.|La contraseña debe tener al menos 8 caracteres.|Het wachtwoord moet minimaal 8 tekens bevatten.|Das Passwort muss mindestens 8 Zeichen lang sein.
+Pick a theme and mode. Your choice is remembered on this device.|Tema ve mod seçin. Tercihiniz bu cihazda saklanır.|اختر سمة ووضعًا. يُحفظ اختيارك على هذا الجهاز.|Choisissez un thème et un mode. Ce choix est enregistré sur cet appareil.|Elige un tema y un modo. Tu elección se guarda en este dispositivo.|Kies een thema en modus. Je keuze wordt op dit apparaat bewaard.|Wähle ein Thema und einen Modus. Deine Auswahl wird auf diesem Gerät gespeichert.
+Play Ezan duası|Ezan duasını çal|تشغيل دعاء الأذان|Lire l’invocation après l’adhan|Reproducir la súplica del adhan|Dua na de adhan afspelen|Bittgebet nach dem Adhan abspielen
+Play Ezan duası on {name}|Ezan duasını {name} üzerinden çal|تشغيل دعاء الأذان على {name}|Lire l’invocation sur {name}|Reproducir la súplica en {name}|Dua afspelen op {name}|Bittgebet auf {name} abspielen
+Play Friday Sela|Cuma selasını çal|تشغيل نداء الجمعة|Diffuser l’annonce du vendredi|Reproducir el anuncio del viernes|Vrijdagaankondiging afspelen|Freitagsankündigung abspielen
+Play Iqamah reminder|Kamet hatırlatmasını çal|تشغيل تذكير الإقامة|Diffuser le rappel d’iqama|Reproducir el aviso de iqama|Iqamah-herinnering afspelen|Iqama-Erinnerung abspielen
+Play reminder|Hatırlatmayı çal|تشغيل التذكير|Diffuser le rappel|Reproducir aviso|Herinnering afspelen|Erinnerung abspielen
+Play the Adhan for {prayer}|{prayer} ezanını çal|تشغيل أذان {prayer}|Diffuser l’adhan de {prayer}|Reproducir el adhan de {prayer}|Adhan voor {prayer} afspelen|Adhan für {prayer} abspielen
+Playback did not start|Çalma başlamadı|لم يبدأ التشغيل|La lecture n’a pas démarré|No se inició la reproducción|Afspelen is niet gestart|Wiedergabe ist nicht gestartet
+Playback log|Çalma geçmişi|سجل التشغيل|Historique de lecture|Historial de reproducción|Afspeelgeschiedenis|Wiedergabeverlauf
+Playback log · {name}|Çalma geçmişi · {name}|سجل التشغيل · {name}|Historique de lecture · {name}|Historial de reproducción · {name}|Afspeelgeschiedenis · {name}|Wiedergabeverlauf · {name}
+Playback started on {name}.|{name} üzerinden çalma başladı.|بدأ التشغيل على {name}.|Lecture démarrée sur {name}.|Reproducción iniciada en {name}.|Afspelen gestart op {name}.|Wiedergabe auf {name} gestartet.
+Plays after the scheduled Adhan finishes.|Programdaki ezan bitince çalar.|يُشغّل بعد انتهاء الأذان المجدول.|Se joue après la fin de l’adhan programmé.|Suena al terminar el adhan programado.|Speelt af zodra de geplande adhan klaar is.|Wird nach dem geplanten Adhan abgespielt.
+Plays before Jummah (Friday Dhuhr) only.|Yalnızca cuma namazından önce çalar.|يُشغّل قبل صلاة الجمعة فقط.|Se joue uniquement avant la prière du vendredi.|Solo suena antes de la oración del viernes.|Speelt alleen af vóór het vrijdaggebed.|Wird nur vor dem Freitagsgebet abgespielt.
+Prayer|Namaz|الصلاة|Prière|Oración|Gebed|Gebet
+Preview|Önizle|استماع مسبق|Écouter|Escuchar|Voorbeluisteren|Anhören
+Preview Ezan duası|Ezan duasını önizle|استماع مسبق لدعاء الأذان|Écouter l’invocation|Escuchar la súplica|Dua voorbeluisteren|Bittgebet anhören
+Put the speaker in pairing mode before scanning.|Taramadan önce hoparlörü eşleştirme moduna alın.|فعّل وضع الإقران في مكبر الصوت قبل البحث.|Activez le jumelage de l’enceinte avant la recherche.|Pon el altavoz en modo de vinculación antes de buscar.|Zet de luidspreker vóór het zoeken in de koppelmodus.|Aktiviere vor der Suche den Kopplungsmodus am Lautsprecher.
+Quiet from|Sessizlik başlangıcı|بدء الوضع الصامت|Silence à partir de|Silencio desde|Stil vanaf|Stumm ab
+Quiet hours|Sessiz saatler|ساعات الهدوء|Heures de silence|Horas de silencio|Stille uren|Ruhezeiten
+Quiet until|Sessizlik bitişi|انتهاء الوضع الصامت|Silence jusqu’à|Silencio hasta|Stil tot|Stumm bis
+Re-find by:|Tanıma yöntemi:|التعرف حسب:|Identifier par :|Identificar por:|Herkennen aan:|Erkennen anhand:
+Receiver media error|Alıcıda ses hatası|خطأ في الوسائط على جهاز الاستقبال|Erreur audio du récepteur|Error de audio en el receptor|Audiofout op de ontvanger|Medienfehler am Empfänger
+Receiver stopped|Alıcı durdu|توقف جهاز الاستقبال|Le récepteur s’est arrêté|El receptor se detuvo|Ontvanger gestopt|Empfänger gestoppt
+Recitations saved|Ezan kayıtları kaydedildi|حُفظت التلاوات|Récitations enregistrées|Recitaciones guardadas|Opnamen opgeslagen|Aufnahmen gespeichert
+Reconnect|Yeniden bağlan|إعادة الاتصال|Reconnecter|Reconectar|Opnieuw verbinden|Erneut verbinden
+Reconnecting…|Yeniden bağlanılıyor…|جارٍ إعادة الاتصال…|Reconnexion…|Reconectando…|Opnieuw verbinden…|Verbindung wird wiederhergestellt…
+Refined jade|Zarif yeşim|أخضر يشمي|Jade élégant|Jade elegante|Verfijnd jadegroen|Edles Jadegrün
+Refresh|Yenile|تحديث|Actualiser|Actualizar|Vernieuwen|Aktualisieren
+Remove from Bilal|Bilal’den kaldır|إزالة من بلال|Retirer de Bilal|Quitar de Bilal|Verwijderen uit Bilal|Aus Bilal entfernen
+Remove this speaker from Bilal and turn off its scheduled playback?|Hoparlör Bilal’den kaldırılsın ve programlı çalması kapatılsın mı?|إزالة مكبر الصوت من بلال وإيقاف تشغيله المجدول؟|Retirer cette enceinte de Bilal et désactiver sa diffusion programmée ?|¿Quitar este altavoz de Bilal y desactivar su reproducción programada?|Deze luidspreker uit Bilal verwijderen en gepland afspelen uitschakelen?|Diesen Lautsprecher aus Bilal entfernen und seine geplante Wiedergabe ausschalten?
+Remove {name}|{name} kaldır|إزالة {name}|Retirer {name}|Quitar {name}|{name} verwijderen|{name} entfernen
+Remove {name} from saved speakers?|{name} kayıtlı hoparlörlerden kaldırılsın mı?|إزالة {name} من مكبرات الصوت المحفوظة؟|Retirer {name} des enceintes enregistrées ?|¿Quitar {name} de los altavoces guardados?|{name} uit de opgeslagen luidsprekers verwijderen?|{name} aus den gespeicherten Lautsprechern entfernen?
+Removed {name}|{name} kaldırıldı|أُزيل {name}|{name} retiré|Se quitó {name}|{name} verwijderd|{name} entfernt
+Removing speaker…|Hoparlör kaldırılıyor…|جارٍ إزالة مكبر الصوت…|Suppression de l’enceinte…|Quitando altavoz…|Luidspreker verwijderen…|Lautsprecher wird entfernt…
+Replaced by another cast|Başka bir yayın devraldı|حل بث آخر محل التشغيل|Remplacé par une autre diffusion|Sustituida por otra transmisión|Vervangen door een andere cast|Durch eine andere Übertragung ersetzt
+Reset to default volume|Varsayılan ses düzeyine dön|إعادة مستوى الصوت الافتراضي|Rétablir le volume par défaut|Restablecer volumen predeterminado|Standaardvolume herstellen|Standardlautstärke wiederherstellen
+Saturday|Cumartesi|السبت|Samedi|Sábado|Zaterdag|Samstag
+Save failed|Kaydedilemedi|تعذر الحفظ|Échec de l’enregistrement|No se pudo guardar|Opslaan mislukt|Speichern fehlgeschlagen
+Save iqamah settings|Kamet ayarlarını kaydet|حفظ إعدادات الإقامة|Enregistrer les réglages d’iqama|Guardar ajustes de iqama|Iqamah-instellingen opslaan|Iqama-Einstellungen speichern
+Save recitations|Ezan kayıtlarını kaydet|حفظ التلاوات|Enregistrer les récitations|Guardar recitaciones|Opnamen opslaan|Aufnahmen speichern
+Save settings|Ayarları kaydet|حفظ الإعدادات|Enregistrer les réglages|Guardar ajustes|Instellingen opslaan|Einstellungen speichern
+Saved|Kaydedildi|تم الحفظ|Enregistré|Guardado|Opgeslagen|Gespeichert
+Saved sound unavailable. Using Soft tap.|Kayıtlı ses kullanılamıyor. Hafif vuruş çalacak.|الصوت المحفوظ غير متاح. ستُستخدم النقرة الهادئة.|Son enregistré indisponible. Un coup discret sera utilisé.|El sonido guardado no está disponible. Se usará el toque suave.|Opgeslagen geluid ontbreekt. Zachte tik wordt gebruikt.|Gespeicherter Ton fehlt. Leises Klopfen wird verwendet.
+Saving…|Kaydediliyor…|جارٍ الحفظ…|Enregistrement…|Guardando…|Opslaan…|Wird gespeichert…
+Scanning for nearby speakers…|Yakındaki hoparlörler aranıyor…|جارٍ البحث عن مكبرات قريبة…|Recherche d’enceintes à proximité…|Buscando altavoces cercanos…|Zoeken naar luidsprekers in de buurt…|Lautsprecher in der Nähe werden gesucht…
+Scanning…|Taranıyor…|جارٍ البحث…|Recherche…|Buscando…|Zoeken…|Suche läuft…
+Schedule|Program|الجدول|Horaires|Horario|Schema|Zeitplan
+Schedule applied to all speakers|Program tüm hoparlörlere uygulandı|طُبق الجدول على كل مكبرات الصوت|Horaires appliqués à toutes les enceintes|Horario aplicado a todos los altavoces|Schema toegepast op alle luidsprekers|Plan auf alle Lautsprecher angewendet
+Scheduled playback off|Programlı çalma kapalı|التشغيل المجدول متوقف|Diffusion programmée désactivée|Reproducción programada desactivada|Gepland afspelen staat uit|Geplante Wiedergabe aus
+Scheduled playback on|Programlı çalma açık|التشغيل المجدول مفعّل|Diffusion programmée activée|Reproducción programada activada|Gepland afspelen staat aan|Geplante Wiedergabe an
+Select a speaker|Hoparlör seçin|اختر مكبر صوت|Choisir une enceinte|Seleccionar altavoz|Kies een luidspreker|Lautsprecher auswählen
+Set one schedule for all speakers|Tüm hoparlörler için ortak program belirle|ضبط جدول واحد لجميع مكبرات الصوت|Définir les mêmes horaires pour toutes les enceintes|Establecer un horario para todos los altavoces|Eén schema voor alle luidsprekers instellen|Einen Plan für alle Lautsprecher festlegen
+Set when the reminder plays after each Adhan.|Her ezandan sonra hatırlatmanın ne zaman çalacağını ayarlayın.|حدد متى يُشغّل التذكير بعد كل أذان.|Choisissez le délai du rappel après chaque adhan.|Elige cuándo suena el aviso después de cada adhan.|Kies wanneer de herinnering na elke adhan afspeelt.|Lege fest, wann die Erinnerung nach jedem Adhan ertönt.
+Set your location in Settings to see today's prayer times.|Bugünün namaz vakitlerini görmek için Ayarlar’dan konumunuzu belirleyin.|اضبط موقعك في الإعدادات لعرض أوقات الصلاة اليوم.|Indiquez votre lieu dans les réglages pour voir les horaires du jour.|Configura tu ubicación en Ajustes para ver los horarios de hoy.|Stel je locatie in bij Instellingen om de gebedstijden van vandaag te zien.|Lege deinen Standort in den Einstellungen fest, um die heutigen Gebetszeiten zu sehen.
+Set your location in Settings.|Konumunuzu Ayarlar’dan belirleyin.|اضبط موقعك في الإعدادات.|Indiquez votre lieu dans les réglages.|Configura tu ubicación en Ajustes.|Stel je locatie in bij Instellingen.|Lege deinen Standort in den Einstellungen fest.
+Settings|Ayarlar|الإعدادات|Réglages|Ajustes|Instellingen|Einstellungen
+Settings saved|Ayarlar kaydedildi|حُفظت الإعدادات|Réglages enregistrés|Ajustes guardados|Instellingen opgeslagen|Einstellungen gespeichert
+Sign in|Giriş yap|تسجيل الدخول|Se connecter|Iniciar sesión|Inloggen|Anmelden
+Sign out|Çıkış yap|تسجيل الخروج|Se déconnecter|Cerrar sesión|Uitloggen|Abmelden
+Soft tap|Hafif vuruş|نقرة هادئة|Coup discret|Toque suave|Zachte tik|Leises Klopfen
+Speaker connected.|Hoparlör bağlandı.|اتصل مكبر الصوت.|Enceinte connectée.|Altavoz conectado.|Luidspreker verbonden.|Lautsprecher verbunden.
+Speaker matching saved|Hoparlör tanıma ayarı kaydedildi|حُفظت طريقة التعرف على المكبر|Identification de l’enceinte enregistrée|Identificación del altavoz guardada|Luidsprekerherkenning opgeslagen|Lautsprechererkennung gespeichert
+Speaker removed from Bilal.|Hoparlör Bilal’den kaldırıldı.|أُزيل مكبر الصوت من بلال.|Enceinte retirée de Bilal.|Altavoz quitado de Bilal.|Luidspreker verwijderd uit Bilal.|Lautsprecher aus Bilal entfernt.
+Speaker unpaired.|Hoparlörün eşleştirmesi kaldırıldı.|أُلغي إقران مكبر الصوت.|Enceinte dissociée.|Altavoz desvinculado.|Luidspreker ontkoppeld.|Lautsprecher entkoppelt.
+Speakers|Hoparlörler|مكبرات الصوت|Enceintes|Altavoces|Luidsprekers|Lautsprecher
+Speakers found: {count}|Bulunan hoparlör: {count}|مكبرات الصوت المكتشفة: {count}|Enceintes trouvées : {count}|Altavoces encontrados: {count}|Luidsprekers gevonden: {count}|Gefundene Lautsprecher: {count}
+Started|Başladı|بدأ|Démarré|Iniciado|Gestart|Gestart
+Starting test sound…|Test sesi başlatılıyor…|جارٍ بدء صوت الاختبار…|Lancement du son de test…|Iniciando sonido de prueba…|Testgeluid starten…|Testton wird gestartet…
+Stop|Durdur|إيقاف|Arrêter|Detener|Stoppen|Stoppen
+Stopped by a sender|Gönderen yayını durdurdu|أوقف المرسل البث|Arrêté par l’émetteur|Detenida por el emisor|Gestopt door de zender|Vom Sender gestoppt
+Sunday|Pazar|الأحد|Dimanche|Domingo|Zondag|Sonntag
+Sunrise|Güneş|الشروق|Lever du soleil|Amanecer|Zonsopgang|Sonnenaufgang
+System|Sistem|النظام|Système|Sistema|Systeem|System
+Test|Test et|اختبار|Tester|Probar|Testen|Testen
+Test failed for {name}|{name} testi başarısız|تعذر اختبار {name}|Échec du test sur {name}|Falló la prueba de {name}|Test mislukt voor {name}|Test für {name} fehlgeschlagen
+Test sound|Test sesi|صوت الاختبار|Son de test|Sonido de prueba|Testgeluid|Testton
+Test sound started.|Test sesi başladı.|بدأ صوت الاختبار.|Son de test lancé.|Sonido de prueba iniciado.|Testgeluid gestart.|Testton gestartet.
+Testing {name}…|{name} test ediliyor…|جارٍ اختبار {name}…|Test de {name}…|Probando {name}…|{name} testen…|{name} wird getestet…
+The Call|Ezan|الأذان|Appel à la prière|Llamada a la oración|Oproep tot gebed|Gebetsruf
+The selected speaker changed. Refresh and try again.|Seçili hoparlör değişti. Yenileyip tekrar deneyin.|تغير مكبر الصوت المحدد. حدّث الصفحة وحاول مجددًا.|L’enceinte a changé. Actualisez et réessayez.|Cambió el altavoz seleccionado. Actualiza e inténtalo de nuevo.|De geselecteerde luidspreker is gewijzigd. Vernieuw en probeer opnieuw.|Der ausgewählte Lautsprecher hat sich geändert. Aktualisiere die Seite und versuche es erneut.
+This exact device|Bu cihaz|هذا الجهاز بعينه|Cet appareil précis|Este dispositivo exacto|Dit specifieke apparaat|Genau dieses Gerät
+This sound could not play.|Bu ses çalınamadı.|تعذر تشغيل هذا الصوت.|Ce son n’a pas pu être lu.|No se pudo reproducir este sonido.|Dit geluid kon niet worden afgespeeld.|Dieser Ton konnte nicht abgespielt werden.
+Thursday|Perşembe|الخميس|Jeudi|Jueves|Donderdag|Donnerstag
+Timezone|Saat dilimi|المنطقة الزمنية|Fuseau horaire|Zona horaria|Tijdzone|Zeitzone
+Today|Bugün|اليوم|Aujourd’hui|Hoy|Vandaag|Heute
+Today's Prayer Times|Bugünün namaz vakitleri|أوقات الصلاة اليوم|Horaires de prière du jour|Horarios de oración de hoy|Gebedstijden vandaag|Heutige Gebetszeiten
+Toggle light or dark appearance|Açık ve koyu görünüm arasında geçiş yap|التبديل بين المظهر الفاتح والداكن|Basculer entre les modes clair et sombre|Alternar entre el modo claro y oscuro|Wisselen tussen lichte en donkere weergave|Zwischen heller und dunkler Darstellung wechseln
+Try again in a moment.|Birazdan tekrar deneyin.|حاول مجددًا بعد قليل.|Réessayez dans un instant.|Inténtalo de nuevo en un momento.|Probeer het over een ogenblik opnieuw.|Versuche es gleich noch einmal.
+Tuesday|Salı|الثلاثاء|Mardi|Martes|Dinsdag|Dienstag
+Turn schedule off|Programı kapat|إيقاف الجدول|Désactiver la diffusion|Desactivar horario|Schema uitschakelen|Plan ausschalten
+Turn schedule on|Programı aç|تفعيل الجدول|Activer la diffusion|Activar horario|Schema inschakelen|Plan einschalten
+Unavailable|Kullanılamıyor|غير متاح|Indisponible|No disponible|Niet beschikbaar|Nicht verfügbar
+Unknown|Bilinmiyor|غير معروف|Inconnu|Desconocido|Onbekend|Unbekannt
+Unpair speaker|Eşleştirmeyi kaldır|إلغاء الإقران|Dissocier l’enceinte|Desvincular altavoz|Luidspreker ontkoppelen|Lautsprecher entkoppeln
+Unpair this speaker from the Raspberry Pi and turn off its scheduled playback?|Hoparlörün Raspberry Pi ile eşleştirmesi kaldırılsın ve programlı çalma kapatılsın mı?|إلغاء إقران المكبر مع راسبيري باي وإيقاف تشغيله المجدول؟|Dissocier cette enceinte du Raspberry Pi et désactiver sa diffusion programmée ?|¿Desvincular este altavoz de la Raspberry Pi y desactivar su reproducción programada?|Deze luidspreker loskoppelen van de Raspberry Pi en gepland afspelen uitschakelen?|Diesen Lautsprecher vom Raspberry Pi entkoppeln und geplante Wiedergabe ausschalten?
+Unpairing speaker…|Eşleştirme kaldırılıyor…|جارٍ إلغاء الإقران…|Dissociation de l’enceinte…|Desvinculando altavoz…|Luidspreker ontkoppelen…|Lautsprecher wird entkoppelt…
+Used by speakers without a custom level|Özel ses düzeyi olmayan hoparlörler için|لمكبرات الصوت دون مستوى صوت مخصص|Pour les enceintes sans volume personnalisé|Para los altavoces sin volumen personalizado|Voor luidsprekers zonder eigen volume|Für Lautsprecher ohne eigene Lautstärke
+Warm & serene|Sıcak ve dingin|دافئ وهادئ|Chaleureux et serein|Cálido y sereno|Warm en rustig|Warm und ruhig
+Wednesday|Çarşamba|الأربعاء|Mercredi|Miércoles|Woensdag|Mittwoch
+Welcome|Hoş geldiniz|أهلًا بك|Bienvenue|Te damos la bienvenida|Welkom|Willkommen
+Welcome. Create a password to protect your dashboard.|Kontrol panelinizi korumak için bir şifre oluşturun.|أنشئ كلمة مرور لحماية لوحة التحكم.|Créez un mot de passe pour protéger votre tableau de bord.|Crea una contraseña para proteger tu panel.|Maak een wachtwoord om je dashboard te beveiligen.|Erstelle ein Passwort, um deine Übersicht zu schützen.
+e.g. America/Chicago|Ör. Europe/Istanbul|مثال: Asia/Riyadh|Ex. Europe/Paris|P. ej., Europe/Madrid|Bijv. Europe/Amsterdam|Z. B. Europe/Berlin
+e.g. Austin, TX or 123 Main St, Dallas|Ör. Kadıköy, İstanbul|مثال: الرياض، السعودية|Ex. Lyon, France|P. ej., Madrid, España|Bijv. Utrecht, Nederland|Z. B. Köln, Deutschland
+minutes|dakika|دقائق|minutes|minutos|minuten|Minuten
+reset|sıfırla|إعادة الضبط|rétablir|restablecer|herstellen|zurücksetzen
+{minutes} min before Jummah|Cuma namazından {minutes} dk önce|قبل الجمعة بـ {minutes} دقيقة|{minutes} min avant la prière du vendredi|{minutes} min antes de la oración del viernes|{minutes} min vóór het vrijdaggebed|{minutes} Min. vor dem Freitagsgebet
+{prayer} adhan recording|{prayer} ezanı kaydı|تسجيل أذان {prayer}|Enregistrement de l’adhan de {prayer}|Grabación del adhan de {prayer}|Adhan-opname voor {prayer}|Adhan-Aufnahme für {prayer}
+{prayer} on|{prayer} açık|تم تفعيل {prayer}|{prayer} activée|{prayer} activada|{prayer} ingeschakeld|{prayer} aktiviert
+{prayer} skipped|{prayer} atlanacak|تم تخطي {prayer}|{prayer} ignorée|{prayer} omitida|{prayer} overgeslagen|{prayer} übersprungen
+⚠ no ID yet|⚠ Kimlik bulunamadı|⚠ لا يوجد معرّف بعد|⚠ Identifiant manquant|⚠ Falta el identificador|⚠ Nog geen ID|⚠ Noch keine ID
+Too many login attempts. Please try again later.|Çok fazla giriş denemesi. Daha sonra tekrar deneyin.|محاولات دخول كثيرة. حاول لاحقًا.|Trop de tentatives de connexion. Réessayez plus tard.|Demasiados intentos de inicio. Inténtalo más tarde.|Te veel aanmeldpogingen. Probeer het later opnieuw.|Zu viele Anmeldeversuche. Versuche es später erneut.
+Bluetooth is busy. Try again after playback.|Bluetooth meşgul. Çalma bitince tekrar deneyin.|البلوتوث مشغول. حاول مجددًا بعد انتهاء التشغيل.|Bluetooth occupé. Réessayez après la diffusion.|Bluetooth ocupado. Inténtalo al terminar la reproducción.|Bluetooth is bezet. Probeer opnieuw na het afspelen.|Bluetooth ist belegt. Versuche es nach der Wiedergabe erneut.
+Select a Bluetooth speaker.|Bir Bluetooth hoparlör seçin.|اختر مكبر صوت بلوتوث.|Sélectionnez une enceinte Bluetooth.|Selecciona un altavoz Bluetooth.|Selecteer een Bluetooth-luidspreker.|Wähle einen Bluetooth-Lautsprecher aus.
+Select a Bluetooth audio device.|Bir Bluetooth ses cihazı seçin.|اختر جهاز صوت بلوتوث.|Sélectionnez un appareil audio Bluetooth.|Selecciona un dispositivo de audio Bluetooth.|Selecteer een Bluetooth-audioapparaat.|Wähle ein Bluetooth-Audiogerät aus.
+Pairing failed. Put the speaker in pairing mode and scan again.|Eşleştirme başarısız. Hoparlörü eşleştirme moduna alın ve tekrar tarayın.|فشل الإقران. فعّل وضع الإقران في المكبر وأعد البحث.|Échec du jumelage. Activez le jumelage de l’enceinte et relancez la recherche.|Falló la vinculación. Pon el altavoz en modo de vinculación y vuelve a buscar.|Koppelen mislukt. Zet de luidspreker in de koppelmodus en zoek opnieuw.|Koppeln fehlgeschlagen. Aktiviere den Kopplungsmodus am Lautsprecher und suche erneut.
+The speaker's audio output is unavailable. Reconnect the speaker.|Hoparlörün ses çıkışı kullanılamıyor. Yeniden bağlayın.|مخرج صوت المكبر غير متاح. أعد توصيله.|La sortie audio est indisponible. Reconnectez l’enceinte.|La salida de audio no está disponible. Reconecta el altavoz.|Audio-uitvoer niet beschikbaar. Verbind de luidspreker opnieuw.|Audioausgabe nicht verfügbar. Verbinde den Lautsprecher erneut.
+Bluetooth operation failed. Check the speaker and try again.|Bluetooth işlemi başarısız. Hoparlörü kontrol edip tekrar deneyin.|فشلت عملية البلوتوث. تحقق من المكبر وحاول مجددًا.|Échec Bluetooth. Vérifiez l’enceinte et réessayez.|Falló Bluetooth. Comprueba el altavoz e inténtalo de nuevo.|Bluetooth-actie mislukt. Controleer de luidspreker en probeer opnieuw.|Bluetooth-Vorgang fehlgeschlagen. Prüfe den Lautsprecher und versuche es erneut.
+Bluetooth playback could not start.|Bluetooth üzerinden çalma başlatılamadı.|تعذر بدء تشغيل الصوت عبر البلوتوث.|La lecture Bluetooth n’a pas démarré.|No se pudo iniciar la reproducción Bluetooth.|Bluetooth-afspelen kon niet starten.|Bluetooth-Wiedergabe konnte nicht gestartet werden.
+Test sound unavailable. Update Bilal and try again.|Test sesi kullanılamıyor. Bilal’i güncelleyip tekrar deneyin.|صوت الاختبار غير متاح. حدّث بلال وحاول مجددًا.|Son de test indisponible. Mettez Bilal à jour et réessayez.|El sonido de prueba no está disponible. Actualiza Bilal e inténtalo de nuevo.|Testgeluid ontbreekt. Werk Bilal bij en probeer opnieuw.|Testton nicht verfügbar. Aktualisiere Bilal und versuche es erneut.
+Add the Ezan duası recording first.|Önce ezan duası kaydını ekleyin.|أضف تسجيل دعاء الأذان أولًا.|Ajoutez d’abord l’enregistrement de l’invocation.|Añade primero la grabación de la súplica.|Voeg eerst de opname van de dua toe.|Füge zuerst die Aufnahme des Bittgebets hinzu.
+Select a valid Iqamah sound.|Geçerli bir kamet sesi seçin.|اختر صوتًا صالحًا للإقامة.|Sélectionnez un son d’iqama valide.|Selecciona un sonido válido de iqama.|Kies een geldig iqamah-geluid.|Wähle einen gültigen Iqama-Ton.
+Latitude and longitude must be numeric|Enlem ve boylam sayı olmalıdır|يجب أن يكون خط العرض وخط الطول رقمين|La latitude et la longitude doivent être numériques|La latitud y la longitud deben ser numéricas|Breedtegraad en lengtegraad moeten getallen zijn|Breiten- und Längengrad müssen Zahlen sein
+Address is required|Adres zorunludur|العنوان مطلوب|Une adresse est requise|Hace falta una dirección|Een adres is vereist|Eine Adresse ist erforderlich
+Address is too long|Adres çok uzun|العنوان طويل جدًا|L’adresse est trop longue|La dirección es demasiado larga|Het adres is te lang|Die Adresse ist zu lang
+Could not find that address. Try a simpler form like 'Austin, TX' or enter coordinates manually.|Adres bulunamadı. Daha kısa bir adres deneyin veya koordinatları elle girin.|لم يُعثر على العنوان. جرّب عنوانًا أقصر أو أدخل الإحداثيات يدويًا.|Adresse introuvable. Essayez une adresse plus courte ou saisissez les coordonnées.|No se encontró la dirección. Prueba una dirección más breve o introduce las coordenadas a mano.|Adres niet gevonden. Probeer een korter adres of voer de coördinaten in.|Adresse nicht gefunden. Versuche eine kürzere Adresse oder gib die Koordinaten manuell ein.
+Very little space|Çok az alan|مساحة قليلة جدًا|Très peu d’espace|Muy poco espacio|Zeer weinig ruimte|Sehr wenig Speicherplatz
+Playback error|Çalma hatası|خطأ في التشغيل|Erreur de lecture|Error de reproducción|Afspeelfout|Wiedergabefehler
+Muslim World League|Dünya İslam Birliği|رابطة العالم الإسلامي|Ligue islamique mondiale|Liga Mundial Musulmana|Islamitische Wereldliga|Islamische Weltliga
+Egyptian General Authority of Survey|Mısır Ölçüm Kurumu|الهيئة المصرية العامة للمساحة|Autorité égyptienne de topographie|Autoridad Egipcia de Topografía|Egyptische landmeetdienst|Ägyptische Vermessungsbehörde
+University of Islamic Sciences, Karachi|Karaçi İslami İlimler Üniversitesi|جامعة العلوم الإسلامية، كراتشي|Université des sciences islamiques, Karachi|Universidad de Ciencias Islámicas de Karachi|Universiteit voor Islamitische Wetenschappen, Karachi|Universität für Islamwissenschaften, Karatschi
+Umm al-Qura|Ümmü’l-Kurâ|أم القرى|Oum al-Qoura|Umm al-Qura|Umm al-Qura|Umm al-Qura
+Dubai|Dubai|دبي|Dubaï|Dubái|Dubai|Dubai
+Moonsighting Committee|Hilal Gözlem Komitesi|لجنة رصد الهلال|Comité d’observation du croissant|Comité de Observación Lunar|Comité voor Maanwaarneming|Komitee für Mondsichtung
+North America|Kuzey Amerika|أمريكا الشمالية|Amérique du Nord|Norteamérica|Noord-Amerika|Nordamerika
+Kuwait|Kuveyt|الكويت|Koweït|Kuwait|Koeweit|Kuwait
+Qatar|Katar|قطر|Qatar|Catar|Qatar|Katar
+Singapore|Singapur|سنغافورة|Singapour|Singapur|Singapore|Singapur
+Tehran|Tahran|طهران|Téhéran|Teherán|Teheran|Teheran
+Türkiye|Türkiye|تركيا|Turquie|Turquía|Turkije|Türkei
+Prayers for Ezan duası|Ezan duası çalınacak namazlar|الصلوات التي يُشغّل بعدها دعاء الأذان|Prières suivies de l’invocation|Oraciones con súplica tras el adhan|Gebeden met dua na de adhan|Gebete mit Bittgebet nach dem Adhan
+Play Ezan duası after {prayer}|{prayer} ezanından sonra dua çal|تشغيل دعاء الأذان بعد {prayer}|Lire l’invocation après {prayer}|Reproducir la súplica después de {prayer}|Dua afspelen na {prayer}|Bittgebet nach {prayer} abspielen
+Choose valid prayers for Ezan duası.|Ezan duası için geçerli namazları seçin.|اختر صلوات صالحة لدعاء الأذان.|Sélectionnez des prières valides pour l’invocation.|Selecciona oraciones válidas para la súplica.|Kies geldige gebeden voor de dua.|Wähle gültige Gebete für das Bittgebet aus.

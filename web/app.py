@@ -29,6 +29,8 @@ from flask_login import (
 )
 from werkzeug.security import check_password_hash, generate_password_hash
 
+from localization import CATALOGS, LANGUAGES, WEEKDAYS, language, method_label, translate
+
 logger = logging.getLogger(__name__)
 
 # Allow importing from the scheduler package
@@ -53,6 +55,30 @@ import bluetooth_output  # noqa: E402
 
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY", os.urandom(32).hex())
+
+
+@app.context_processor
+def localization_context():
+    active = language()
+    return {
+        "lang": active,
+        "languages": LANGUAGES,
+        "direction": "rtl" if active == "ar" else "ltr",
+        "t": translate,
+        "messages": CATALOGS.get(active, {}),
+        "weekday_labels": WEEKDAYS[active],
+        "method_label": method_label,
+    }
+
+
+@app.post("/language")
+def change_language():
+    selected = request.form.get("language")
+    target = "dashboard" if current_user.is_authenticated else "login"
+    response = redirect(url_for(target), code=303)
+    if selected in LANGUAGES:
+        response.set_cookie("bilal-language", selected, max_age=365 * 86400, httponly=True, samesite="Lax")
+    return response
 
 
 @app.errorhandler(ConfigWriteError)
@@ -377,12 +403,12 @@ def dashboard():
         tz = pytz.timezone(config.get("timezone", "UTC"))
         now = datetime.datetime.now(tz)
 
-        # Format for display
-        times = {k: v.strftime("%I:%M %p") for k, v in raw_times.items()}
+        clock_format = "%I:%M %p" if language() == "en" else "%H:%M"
+        times = {k: v.strftime(clock_format) for k, v in raw_times.items()}
 
         # Iqamah times (only for the five prayers, not Sunrise)
         iq_raw = compute_iqamah_times(config, raw_times)
-        iqamah_times = {k: v.strftime("%I:%M %p") for k, v in iq_raw.items()}
+        iqamah_times = {k: v.strftime(clock_format) for k, v in iq_raw.items()}
 
         # Next prayer countdown (ISO string for JS)
         for prayer in PRAYER_NAMES:
@@ -398,6 +424,7 @@ def dashboard():
     selected_iqamah = resolve_iqamah_audio(saved_iqamah, AUDIO_DIR)
     iqamah_files = _build_iqamah_file_list(selected_iqamah)
 
+    dua_prayers = config.get("ezan_dua_prayers")
     return render_template(
         "dashboard.html",
         config=config,
@@ -414,6 +441,7 @@ def dashboard():
         iqamah_fallback=bool(saved_iqamah and saved_iqamah != selected_iqamah),
         next_prayer=next_prayer,
         ezan_dua_file=EZAN_DUA_AUDIO if (AUDIO_DIR / EZAN_DUA_AUDIO).is_file() else None,
+        ezan_dua_prayers=dua_prayers if isinstance(dua_prayers, dict) else {},
     )
 
 
@@ -443,6 +471,13 @@ def _validate_coordinate(lat: float, lon: float) -> str | None:
 def _validate_timezone(tz_name: str) -> bool:
     """Check if the timezone string is valid."""
     return tz_name in pytz.all_timezones
+
+
+def _valid_ezan_dua_prayers(value) -> bool:
+    return isinstance(value, dict) and all(
+        prayer in PRAYER_NAMES and isinstance(enabled, bool)
+        for prayer, enabled in value.items()
+    )
 
 
 @app.route("/api/config", methods=["POST"])
@@ -548,6 +583,14 @@ def update_config():
             errors.append("Add the Ezan duası recording first.")
         else:
             config["ezan_dua_enabled"] = enabled
+
+    if "ezan_dua_prayers" in data:
+        changes = data["ezan_dua_prayers"]
+        if not _valid_ezan_dua_prayers(changes):
+            errors.append("Choose valid prayers for Ezan duası.")
+        else:
+            existing = config.get("ezan_dua_prayers")
+            config["ezan_dua_prayers"] = dict(existing if isinstance(existing, dict) else {}, **changes)
 
     # Friday Sela
     if "friday_sela_enabled" in data:
@@ -1112,10 +1155,13 @@ def api_config_import():
     safe_keys = {
         "latitude", "longitude", "timezone", "city", "country",
         "calculation_method", "volume", "skip_prayers",
-        "adhan_audio_files", "ezan_dua_enabled",
+        "adhan_audio_files", "ezan_dua_enabled", "ezan_dua_prayers",
         "iqamah_offsets", "iqamah_enabled", "iqamah_audio_file",
         "dnd_enabled", "dnd_start", "dnd_end",
     }
+    if "ezan_dua_prayers" in data and not _valid_ezan_dua_prayers(data["ezan_dua_prayers"]):
+        return jsonify(error="Choose valid prayers for Ezan duası."), 400
+
     config = load_config()
     imported = 0
     for key in safe_keys:

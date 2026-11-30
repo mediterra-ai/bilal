@@ -457,10 +457,13 @@ def _resolve_devices(
     return devices
 
 
-def _ezan_dua_available(config, event_type):
+def _ezan_dua_available(config, event_type, prayer_name):
+    preferences = config.get("ezan_dua_prayers")
     return (
         event_type == "adhan"
+        and prayer_name in PRAYER_NAMES
         and config.get("ezan_dua_enabled") is True
+        and (not isinstance(preferences, dict) or preferences.get(prayer_name) is not False)
         and (AUDIO_DIR / EZAN_DUA_AUDIO).is_file()
     )
 
@@ -545,7 +548,7 @@ def _play_on_speakers(
                         heartbeat.ping_success()
 
         options = {}
-        if _ezan_dua_available(config, event_type):
+        if _ezan_dua_available(config, event_type, prayer_name):
             dua_url = urljoin(media_url, EZAN_DUA_AUDIO)
 
             def after_finish(name, device, target_volume):
@@ -554,7 +557,7 @@ def _play_on_speakers(
                 if (
                     speaker.get("enabled")
                     and speaker.get("ezan_dua_enabled", True)
-                    and _ezan_dua_available(current, event_type)
+                    and _ezan_dua_available(current, event_type, prayer_name)
                     and not _is_dnd_active(current)
                 ):
                     _play_cast_dua(device, dua_url, target_volume, name, prayer_name)
@@ -642,7 +645,7 @@ def _do_trigger(
                 bluetooth = executor.submit(
                     _play_bluetooth, speaker, audio_file, config.get("volume", 0.5),
                     prayer_name, event_type,
-                    followup=EZAN_DUA_AUDIO if _ezan_dua_available(config, event_type) else None,
+                    followup=EZAN_DUA_AUDIO if _ezan_dua_available(config, event_type, prayer_name) else None,
                 )
                 _play_cast(audio_file, config, event_label, prayer_name, event_type)
                 bluetooth.result()

@@ -843,3 +843,22 @@ def test_iqamah_sound_fallback_preserves_the_saved_filename(logged_in_client, tm
     assert 'value="custom.mp3" selected' in page
     assert "Saved sound unavailable." not in page
     assert logged_in_client.post("/api/config", json={"iqamah_audio_file": "../custom.mp3"}).status_code == 400
+
+
+def test_ezan_dua_prayer_switches_can_be_prepared_while_master_is_off(logged_in_client):
+    client = logged_in_client
+    assert client.post("/api/config", json={"ezan_dua_prayers": {"Fajr": False}}).status_code == 200
+    assert client.post("/api/config", json={"ezan_dua_prayers": {"Isha": False}}).status_code == 200
+
+    config = client.get("/api/config").get_json()
+    assert config["ezan_dua_enabled"] is False
+    assert config["ezan_dua_prayers"] == {"Fajr": False, "Isha": False}
+    page = client.get("/").get_data(as_text=True)
+    assert 'data-dua-prayer="Fajr" role="switch" aria-label=\'Play Ezan duası after Fajr\' aria-checked="false"' in page
+    assert 'data-dua-prayer="Dhuhr" role="switch" aria-label=\'Play Ezan duası after Dhuhr\' aria-checked="true"' in page
+
+    for invalid in (None, ["Asr"], {"Asr": 0}, {"Sunrise": True}):
+        assert client.post("/api/config", json={"ezan_dua_prayers": invalid}).status_code == 400
+    assert client.get("/api/config/export").get_json()["ezan_dua_prayers"] == config["ezan_dua_prayers"]
+    assert client.post("/api/config/import", json={"ezan_dua_prayers": {"Isha": True}}).status_code == 200
+    assert client.get("/api/config").get_json()["ezan_dua_prayers"] == {"Isha": True}

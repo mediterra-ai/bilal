@@ -1,9 +1,10 @@
+{% from "_language.html" import language_picker %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ lang }}" dir="{{ direction }}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bilâl – Login</title>
+  <title>Bilâl · {{ t("Sign in") }}</title>
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='minaret-100.png') }}">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='minaret-100.png') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -73,7 +74,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='interface.css') }}">
 </head>
 <body>
-<div id="app" class="bil login dir-sakina">
+<div id="app"{% if lang != "en" %} data-localized{% endif %} class="bil login dir-sakina">
 <script>
   /* match the dashboard's saved theme */
   (function () {
@@ -87,26 +88,28 @@
   <div class="texture"></div>
   <div class="card">
     <div class="head">
-      <img src="{{ url_for('static', filename='minaret-100.png') }}" alt="Bilâl minaret">
+      <img src="{{ url_for('static', filename='minaret-100.png') }}" alt='{{ t("Bilâl minaret") }}'>
       <h1 class="font-brand name">Bilâl</h1>
-      <div class="tag">Home Adhan System</div>
+      <div class="tag">{{ t("Home Adhan System") }}</div>
     </div>
 
     {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
     {% for cat, msg in messages %}
-    <div class="flash" role="alert">{{ msg }}</div>
+    <div class="flash" role="alert">{{ t(msg) }}</div>
     {% endfor %}
     {% endif %}
     {% endwith %}
 
+    {{ language_picker(t, lang, languages) }}
+
     <form method="POST">
       {% if first_time %}
-      <p class="intro">Welcome. Create a password to protect your dashboard.</p>
+      <p class="intro">{{ t("Welcome. Create a password to protect your dashboard.") }}</p>
       {% endif %}
-      <label for="password">Password</label>
+      <label for="password">{{ t("Password") }}</label>
       <input id="password" class="inp" type="password" name="password" autocomplete="{{ 'new-password' if first_time else 'current-password' }}" required minlength="8" autofocus>
-      <button type="submit" class="btn">{{ "Create password" if first_time else "Sign in" }}</button>
+      <button type="submit" class="btn">{{ t("Create password") if first_time else t("Sign in") }}</button>
     </form>
   </div>
 </div>

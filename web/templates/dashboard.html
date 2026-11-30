@@ -1,3 +1,4 @@
+{% from "_language.html" import language_picker %}
 {#- ============================================================
     Bilâl dashboard with Sakina and Layl palettes and saved appearance preferences.
     ============================================================ -#}
@@ -41,11 +42,11 @@
 {%- set has_location = config.latitude is not none -%}
 {%- set enabled_count = (config.speakers.values()|selectattr('enabled')|list|length) + (1 if config.bluetooth_speaker and config.bluetooth_speaker.enabled else 0) -%}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ lang }}" dir="{{ direction }}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bilâl – Dashboard</title>
+  <title>Bilâl · {{ t("Dashboard") }}</title>
   {#- theme-color tints the browser/PWA chrome; updated live from the active palette's --bg so the area around a home-screen app matches light/dark -#}
   <meta name="theme-color" content="#f3eee3">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -85,7 +86,7 @@
     .bil .brand .wm { display: flex; flex-direction: column; line-height: 1; min-width: 0; overflow: hidden; }
     .bil .brand .name { font-family: 'Aref Ruqaa', serif; font-size: 30px; line-height: .9; color: var(--brand); font-weight: 700; }
     .bil .brand .loc { font-size: 11.5px; color: var(--muted); margin-top: 5px; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-    .bil .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; margin-left: 12px; }
+    .bil .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; margin-inline-start: 12px; }
     .bil .iconbtn { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; cursor: pointer; background: var(--chip); color: var(--muted); border: 1px solid var(--hair); font-size: 16px; transition: background .15s, color .15s; }
     .bil .iconbtn:hover { color: var(--brand); }
     /* mode-toggle: moon in light, sun in dark */
@@ -115,22 +116,22 @@
     .bil .hero-name { font-size: 30px; font-weight: 700; line-height: 1; color: var(--hero-ink); font-family: 'Aref Ruqaa', serif; letter-spacing: .015em; }
     .bil .hero-sub { font-size: 12.5px; color: var(--muted); margin-top: 7px; }
     .bil:not(.is-mobile) .hero-sub { white-space: nowrap; }
-    .bil .hero-right { text-align: right; flex-shrink: 0; }
+    .bil .hero-right { text-align: end; flex-shrink: 0; }
     .bil .hero-count { font-family: var(--font-num, var(--font-body)); font-weight: 700; font-size: 38px; line-height: 1; color: var(--brand); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 
     .bil .panel { border-radius: var(--radius); background: var(--card); border: 1px solid var(--hair); padding: 18px 20px; }
     .bil .panel-h { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 14px; flex-wrap: wrap; row-gap: 6px; }
     .bil .panel-h > svg { color: var(--brand); }
-    .bil .panel-h .sub { font-weight: 400; color: var(--muted); font-size: 12px; margin-left: auto; }
+    .bil .panel-h .sub { font-weight: 400; color: var(--muted); font-size: 12px; margin-inline-start: auto; }
 
     .bil .prow { display: grid; grid-template-columns: minmax(0, 1.4fr) 1fr 1fr 46px; align-items: center; gap: 10px; padding: 12px 4px; border-bottom: 1px solid var(--hair); }
     .bil .prow:last-child { border-bottom: 0; }
     .bil .prow .pn { display: flex; align-items: center; gap: 11px; font-family: 'Aref Ruqaa', serif; font-weight: 700; font-size: 16px; min-width: 0; overflow: hidden; }
     .bil .prow .pn svg { color: var(--muted); }
-    .bil .prow .pn .ar { font-size: 14px; color: var(--muted); font-weight: 400; margin-left: 2px; }
+    .bil .prow .pn .ar { font-size: 14px; color: var(--muted); font-weight: 400; margin-inline-start: 2px; }
     .bil .prow .adh { font-variant-numeric: tabular-nums; font-size: 15px; font-weight: 600; text-align: center; white-space: nowrap; }
     .bil .prow .iqa { font-variant-numeric: tabular-nums; font-size: 13.5px; color: var(--brand); text-align: center; white-space: nowrap; }
-    .bil .prow .ampm { font-size: 10px; opacity: .6; margin-left: 2px; }
+    .bil .prow .ampm { font-size: 10px; opacity: .6; margin-inline-start: 2px; }
     .bil .prow .on { display: flex; justify-content: flex-end; }
     /* Sunrise has no iqamah/toggle — center its em-dashes so they don't skew to the column edge */
     .bil .prow.sunrise .on { justify-content: center; }
@@ -149,9 +150,9 @@
       border-radius: 999px; background: var(--brand); cursor: pointer;
     }
     .bil .panel-h > .sw { margin-inline-start: auto; }
-    .bil .sw::after { content: ""; position: absolute; top: 2.5px; left: 19.5px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left .2s; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+    .bil .sw::after { content: ""; position: absolute; top: 2.5px; inset-inline-start: 19.5px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: inset-inline-start .2s; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
     .bil .sw.off { background: var(--switch-off); }
-    .bil .sw.off::after { left: 2.5px; }
+    .bil .sw.off::after { inset-inline-start: 2.5px; }
 
     .bil .chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 500; background: var(--chip); color: var(--muted); border: 1px solid var(--hair); }
     .bil .btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 11px; font-size: 13px; font-weight: 600; background: var(--brand); color: var(--on-brand); border: 0; cursor: pointer; white-space: nowrap; }
@@ -170,7 +171,7 @@
     .bil.is-mobile .content { padding: 16px 16px 18px; }
     .bil.is-mobile .topbar { padding: 16px 18px 12px; }
     .bil.is-mobile .hero { flex-direction: column; align-items: flex-start; gap: 16px; padding: 22px; }
-    .bil.is-mobile .hero-right { text-align: left; }
+    .bil.is-mobile .hero-right { text-align: start; }
     .bil.is-mobile .hero-count { font-size: 44px; }
     .bil.is-mobile .row2 { grid-template-columns: minmax(0, 1fr); }
     .bil.is-mobile .brand .name { font-size: 26px; }
@@ -185,7 +186,7 @@
     .bil.is-mobile .daydot { width: 22px; height: 22px; }
     .bil.is-mobile .spk-top { flex-wrap: wrap; row-gap: 12px; }
     .bil.is-mobile .spk-id { flex: 1 1 100%; }
-    .bil.is-mobile .spk-actions { margin-left: auto; }
+    .bil.is-mobile .spk-actions { margin-inline-start: auto; }
 
     .bil .texture { position: absolute; inset: 0; z-index: 0; pointer-events: none; background-image: var(--pattern); background-size: var(--pattern-size, 64px 64px); opacity: var(--pattern-opacity, .05); }
 
@@ -212,7 +213,7 @@
 
     .bil .range { display: flex; align-items: center; gap: 12px; }
     .bil .range input[type=range] { flex: 1; accent-color: var(--brand); height: 4px; min-width: 0; }
-    .bil .range .val { font-size: 13px; font-weight: 600; color: var(--ink); width: 44px; text-align: right; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+    .bil .range .val { font-size: 13px; font-weight: 600; color: var(--ink); width: 44px; text-align: end; font-variant-numeric: tabular-nums; flex-shrink: 0; }
 
     .bil .minigrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
     .bil .minibox { background: var(--chip); border: 1px solid var(--hair); border-radius: 13px; padding: 12px 10px; text-align: center; }
@@ -250,7 +251,7 @@
     .bil .daydot:hover { border-color: var(--brand); }
 
     .bil .themegrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .bil .swatch { border: 1.5px solid var(--hair); border-radius: 16px; padding: 14px; cursor: pointer; text-align: left; background: var(--card); transition: border-color .15s, transform .12s; position: relative; }
+    .bil .swatch { border: 1.5px solid var(--hair); border-radius: 16px; padding: 14px; cursor: pointer; text-align: start; background: var(--card); transition: border-color .15s, transform .12s; position: relative; }
     .bil .swatch:hover { transform: translateY(-2px); border-color: var(--brand); }
     .bil .swatch.on { border-color: var(--brand); }
     .bil .swatch.on::after { content: ""; position: absolute; top: 12px; right: 12px; width: 18px; height: 18px; border-radius: 50%; background: var(--brand); box-shadow: inset 0 0 0 3px var(--card), 0 0 0 1px var(--brand); }
@@ -293,10 +294,10 @@
     .bil .logrow:last-child { border-bottom: 0; }
     .bil .logrow .when { color: var(--muted); font-size: 11.5px; }
     .bil .logrow .ev { color: var(--ink); }
-    .bil .logrow .st { margin-left: auto; font-weight: 600; }
+    .bil .logrow .st { margin-inline-start: auto; font-weight: 600; }
     .bil .logrow .st.ok { color: var(--brand); }
     .bil .logrow .st.fail { color: #d9534f; }
-    .bil .logrow .el { color: var(--muted); font-size: 11px; min-width: 42px; text-align: right; }
+    .bil .logrow .el { color: var(--muted); font-size: 11px; min-width: 42px; text-align: end; }
     .bil .logrow .reason { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
     .bil .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
     .bil .dot.ok { background: var(--brand); }
@@ -378,7 +379,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='interface.css') }}">
 </head>
 <body>
-<div id="app" class="bil app dir-sakina">
+<div id="app"{% if lang != "en" %} data-localized{% endif %} class="bil app dir-sakina">
 <script>
   /* no-FOUC: apply saved palette/mode + mobile before paint */
   (function () {
@@ -406,28 +407,28 @@
   <!-- Top bar -->
   <div class="topbar">
     <div class="brand">
-      <img src="{{ url_for('static', filename='minaret-100.png') }}" alt="Bilâl minaret">
+      <img src="{{ url_for('static', filename='minaret-100.png') }}" alt='{{ t("Bilâl minaret") }}'>
       <div class="wm">
         <span class="font-brand name">Bilâl</span>
         <span class="loc">
           {%- if has_location -%}
             {{ config.city }}, {{ config.country }} · {{ config.timezone }}
           {%- else -%}
-            Location not set — open Settings
+            {{ t("Location not set. Open Settings.") }}
           {%- endif -%}
         </span>
       </div>
     </div>
     <div class="topbar-actions">
-      <button type="button" class="iconbtn" id="mode-toggle" aria-label="Toggle light or dark appearance">{{ icon('moon', 16, 'i-light') }}{{ icon('sun', 16, 'i-dark') }}</button>
-      <a class="iconbtn" href="/logout" aria-label="Sign out">{{ icon('signOut', 16) }}</a>
+      <button type="button" class="iconbtn" id="mode-toggle" aria-label='{{ t("Toggle light or dark appearance") }}'>{{ icon('moon', 16, 'i-light') }}{{ icon('sun', 16, 'i-dark') }}</button>
+      <a class="iconbtn" href="/logout" aria-label='{{ t("Sign out") }}'>{{ icon('signOut', 16) }}</a>
     </div>
   </div>
 
   <!-- Top tabs (desktop) -->
-  <nav class="tabs" aria-label="Dashboard">
+  <nav class="tabs" aria-label='{{ t("Dashboard") }}'>
     {% for tid, label, ic in TABS %}
-    <button type="button" class="tab{% if tid == 'today' %} active{% endif %}" data-tab-btn="{{ tid }}">{{ icon(ic, 16) }}{{ label }}</button>
+    <button type="button" class="tab{% if tid == 'today' %} active{% endif %}" data-tab-btn="{{ tid }}">{{ icon(ic, 16) }}{{ t(label) }}</button>
     {% endfor %}
   </nav>
 
@@ -436,13 +437,13 @@
     <!-- Missing-audio banner (populated by JS) -->
     <div id="audio-warning" class="note warn hidden">
       {{ icon('warning', 18) }}
-      <div><strong>Missing audio files.</strong> <span id="audio-warning-text"></span></div>
+      <div><strong>{{ t("Missing audio files.") }}</strong> <span id="audio-warning-text"></span></div>
     </div>
 
     <!-- Low-disk banner (populated by JS from /api/status) -->
     <div id="disk-warning" class="note err hidden">
       {{ icon('hardDrives', 18) }}
-      <div><strong>Low disk space.</strong> <span id="disk-warning-text"></span></div>
+      <div><strong>{{ t("Low disk space.") }}</strong> <span id="disk-warning-text"></span></div>
     </div>
 
     <!-- ============================ TODAY ============================ -->
@@ -453,14 +454,14 @@
         <div class="hero-left">
           <div class="hero-glyph">{{ icon(PMETA[next_prayer.name][1], 28) }}</div>
           <div>
-            <div class="hero-kicker">Next Prayer</div>
-            <div class="hero-name">{{ next_prayer.name }}</div>
-            <div class="hero-sub">Iqamah {{ iqamah_times.get(next_prayer.name, '—') }} · calling on {{ enabled_count }} speaker{{ '' if enabled_count == 1 else 's' }}</div>
+            <div class="hero-kicker">{{ t("Next Prayer") }}</div>
+            <div class="hero-name">{{ t(next_prayer.name) }}</div>
+            <div class="hero-sub">{{ t("Iqamah {time} · Speakers: {count}", time=iqamah_times.get(next_prayer.name, '—'), count=enabled_count) }}</div>
           </div>
         </div>
         <div class="hero-right">
-          <div class="hero-kicker">Begins in</div>
-          <div class="hero-count" id="countdown" data-iso="{{ next_prayer.iso }}">--:--:--</div>
+          <div class="hero-kicker">{{ t("Begins in") }}</div>
+          <div class="hero-count" id="countdown" dir="ltr" data-iso="{{ next_prayer.iso }}">--:--:--</div>
         </div>
       </div>
       {% elif not has_location %}
@@ -469,55 +470,55 @@
         <div class="hero-left">
           <div class="hero-glyph">{{ icon('mapPin', 28) }}</div>
           <div>
-            <div class="hero-kicker">Welcome</div>
+            <div class="hero-kicker">{{ t("Welcome") }}</div>
             <div class="hero-name">Bilâl</div>
-            <div class="hero-sub">Set your location in Settings to see today's prayer times.</div>
+            <div class="hero-sub">{{ t("Set your location in Settings to see today's prayer times.") }}</div>
           </div>
         </div>
       </div>
       {% endif %}
 
       <div class="panel">
-        <div class="panel-h">{{ icon('clock') }} Today's Prayer Times<span class="sub">{{ config.calculation_method }}</span></div>
+        <div class="panel-h">{{ icon('clock') }} {{ t("Today's Prayer Times") }}<span class="sub">{{ method_label(config.calculation_method) }}</span></div>
         {% if has_location %}
         <div class="prow head">
-          <span class="colh">Prayer</span>
-          <span class="colh" style="text-align:center">Adhan</span>
-          <span class="colh" style="text-align:center">Iqamah</span>
-          <span class="colh" style="text-align:right">On</span>
+          <span class="colh">{{ t("Prayer") }}</span>
+          <span class="colh" style="text-align:center">{{ t("Adhan") }}</span>
+          <span class="colh" style="text-align:center">{{ t("Iqamah") }}</span>
+          <span class="colh" style="text-align:end">{{ t("On") }}</span>
         </div>
         {% for name in ['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'] %}
-        {% set t = prayer_times.get(name) %}
-        {% if t %}
+        {% set prayer_time = prayer_times.get(name) %}
+        {% if prayer_time %}
         {% if name == 'Sunrise' %}
         <div class="prow sunrise">
-          <span class="pn">{{ icon('sunrise', 17) }}Sunrise<span class="ar">شروق</span></span>
-          {% set bits = t.split(' ') %}
-          <span class="adh">{{ bits[0] }}{% if bits|length > 1 %}<span class="ampm">{{ bits[1] }}</span>{% endif %}</span>
-          <span class="iqa"><span class="dash">—</span></span>
+          <span class="pn">{{ icon('sunrise', 17) }}{{ t("Sunrise") }}{% if lang != "ar" %}<span class="ar" lang="ar">شروق</span>{% endif %}</span>
+          {% set bits = prayer_time.split(' ') %}
+          <span class="adh" dir="ltr">{{ bits[0] }}{% if bits|length > 1 %}<span class="ampm">{{ bits[1] }}</span>{% endif %}</span>
+          <span class="iqa" dir="ltr"><span class="dash">—</span></span>
           <span class="on"><span class="dash">—</span></span>
         </div>
         {% else %}
         {% set skipped = name in config.skip_prayers %}
         {% set is_now = next_prayer and next_prayer.name == name %}
         <div class="prow{% if is_now %} now{% endif %}{% if skipped %} skipped{% endif %}">
-          <span class="pn">{{ icon(PMETA[name][1], 17) }}{{ name }}<span class="ar">{{ PMETA[name][0] }}</span></span>
-          {% set bits = t.split(' ') %}
-          <span class="adh">{{ bits[0] }}{% if bits|length > 1 %}<span class="ampm">{{ bits[1] }}</span>{% endif %}</span>
-          <span class="iqa">{{ iqamah_times.get(name, '—') }}</span>
-          <span class="on"><button type="button" class="sw{% if skipped %} off{% endif %}" data-skip-prayer="{{ name }}" role="switch" title="Play the Adhan for {{ name }}" aria-label="Play the Adhan for {{ name }}" aria-checked="{{ 'false' if skipped else 'true' }}"></button></span>
+          <span class="pn">{{ icon(PMETA[name][1], 17) }}{{ t(name) }}{% if lang != "ar" %}<span class="ar" lang="ar">{{ PMETA[name][0] }}</span>{% endif %}</span>
+          {% set bits = prayer_time.split(' ') %}
+          <span class="adh" dir="ltr">{{ bits[0] }}{% if bits|length > 1 %}<span class="ampm">{{ bits[1] }}</span>{% endif %}</span>
+          <span class="iqa" dir="ltr">{{ iqamah_times.get(name, '—') }}</span>
+          <span class="on"><button type="button" class="sw{% if skipped %} off{% endif %}" data-skip-prayer="{{ name }}" role="switch" title="{{ t("Play the Adhan for {prayer}", prayer=t(name)) }}" aria-label="{{ t("Play the Adhan for {prayer}", prayer=t(name)) }}" aria-checked="{{ 'false' if skipped else 'true' }}"></button></span>
         </div>
         {% endif %}
         {% endif %}
         {% endfor %}
         {% else %}
-        <p class="pane-sub">Location not configured. Open <strong>Settings</strong> to set it up.</p>
+        <p class="pane-sub">{{ t("Set your location in Settings.") }}</p>
         {% endif %}
       </div>
 
       <div class="row2">
         <div class="panel">
-          <div class="panel-h">{{ icon('minaretWaves') }} Calling on</div>
+          <div class="panel-h">{{ icon('minaretWaves') }} {{ t("Calling on") }}</div>
           {% if config.speakers %}
           <div style="display:flex;flex-direction:column;gap:12px">
             {% for name, info in config.speakers.items() %}
@@ -525,38 +526,38 @@
               <div style="display:flex;align-items:center;gap:10px;min-width:0">
                 <span style="color:var(--brand);display:flex">{{ icon('speaker', 17) }}</span>
                 <div style="min-width:0">
-                  <div style="font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ name }}</div>
-                  <div style="font-size:11px;color:var(--muted);white-space:nowrap">{{ info.model or ('Group' if info.is_group else 'Speaker') }}</div>
+                  <div style="font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t(name) }}</div>
+                  <div style="font-size:11px;color:var(--muted);white-space:nowrap">{{ info.model or t('Group' if info.is_group else 'Google Cast device') }}</div>
                 </div>
               </div>
-              <button type="button" class="sw{% if not info.enabled %} off{% endif %}" data-speaker-toggle="{{ name }}" role="switch" aria-label="Enable {{ name }}" aria-checked="{{ 'true' if info.enabled else 'false' }}"></button>
+              <button type="button" class="sw{% if not info.enabled %} off{% endif %}" data-speaker-toggle="{{ name }}" role="switch" aria-label="{{ t("Enable {name}", name=name) }}" aria-checked="{{ 'true' if info.enabled else 'false' }}"></button>
             </div>
             {% endfor %}
           </div>
           {% else %}
-          <p class="pane-sub" style="margin:0">No speakers yet — add them in the <strong>Speakers</strong> tab.</p>
+          <p class="pane-sub" style="margin:0">{{ t("Add speakers in the Speakers tab.") }}</p>
           {% endif %}
         </div>
 
         <div class="panel">
-          <div class="panel-h">{{ icon('moon') }} Quiet hours</div>
+          <div class="panel-h">{{ icon('moon') }} {{ t("Quiet hours") }}</div>
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
             <div>
-              <div style="font-weight:600;font-size:14px">Do Not Disturb</div>
+              <div style="font-weight:600;font-size:14px">{{ t("Do Not Disturb") }}</div>
               <div style="font-size:11.5px;color:var(--muted);margin-top:2px">{{ config.dnd_start }} – {{ config.dnd_end }}</div>
             </div>
-            <button type="button" class="sw{% if not config.dnd_enabled %} off{% endif %}" data-config-key="dnd_enabled" role="switch" aria-label="Do Not Disturb" aria-checked="{{ 'true' if config.dnd_enabled else 'false' }}"></button>
+            <button type="button" class="sw{% if not config.dnd_enabled %} off{% endif %}" data-config-key="dnd_enabled" role="switch" aria-label='{{ t("Do Not Disturb") }}' aria-checked="{{ 'true' if config.dnd_enabled else 'false' }}"></button>
           </div>
           <div style="display:flex;align-items:center;justify-content:space-between">
             <div>
-              <div style="font-weight:600;font-size:14px">Friday Sela</div>
-              <div style="font-size:11.5px;color:var(--muted);margin-top:2px">{{ config.friday_sela_offset }} min before Jummah</div>
+              <div style="font-weight:600;font-size:14px">{{ t("Friday Sela") }}</div>
+              <div style="font-size:11.5px;color:var(--muted);margin-top:2px">{{ t("{minutes} min before Jummah", minutes=config.friday_sela_offset) }}</div>
             </div>
-            <button type="button" class="sw{% if not config.friday_sela_enabled %} off{% endif %}" data-config-key="friday_sela_enabled" role="switch" aria-label="Play Friday Sela" aria-checked="{{ 'true' if config.friday_sela_enabled else 'false' }}"></button>
+            <button type="button" class="sw{% if not config.friday_sela_enabled %} off{% endif %}" data-config-key="friday_sela_enabled" role="switch" aria-label='{{ t("Play Friday Sela") }}' aria-checked="{{ 'true' if config.friday_sela_enabled else 'false' }}"></button>
           </div>
           <div class="pillrow" style="margin-top:16px">
             {% if has_location %}<span class="chip">{{ icon('mapPin', 13) }} {{ config.city }}</span>{% endif %}
-            <span class="chip" id="net-chip">{{ icon('wifi', 13) }} <span>Network</span></span>
+            <span class="chip" id="net-chip">{{ icon('wifi', 13) }} <span>{{ t("Network") }}</span></span>
           </div>
         </div>
       </div>
@@ -565,78 +566,78 @@
     <!-- ============================ SCHEDULE ============================ -->
     <div class="tabpane hidden" data-tab="schedule">
       <div class="pane-head">
-        <div class="pane-title">{{ icon('calendar', 22) }} Schedule</div>
+        <div class="pane-title">{{ icon('calendar', 22) }} {{ t("Schedule") }}</div>
       </div>
 
       <div class="panel">
-        <div class="panel-h">{{ icon('clock') }} Iqamah
+        <div class="panel-h">{{ icon('clock') }} {{ t("Iqamah") }}
           <span class="inline-setting">
-            Play reminder<button type="button" class="sw{% if not config.iqamah_enabled %} off{% endif %}" data-config-key="iqamah_enabled" role="switch" aria-label="Play Iqamah reminder" aria-checked="{{ 'true' if config.iqamah_enabled else 'false' }}"></button>
+            {{ t("Play reminder") }}<button type="button" class="sw{% if not config.iqamah_enabled %} off{% endif %}" data-config-key="iqamah_enabled" role="switch" aria-label='{{ t("Play Iqamah reminder") }}' aria-checked="{{ 'true' if config.iqamah_enabled else 'false' }}"></button>
           </span>
         </div>
-        <p class="pane-sub" style="margin:-6px 0 14px">Set when the reminder plays after each Adhan.</p>
+        <p class="pane-sub" style="margin:-6px 0 14px">{{ t("Set when the reminder plays after each Adhan.") }}</p>
         <div class="field iqamah-sound">
-          <label for="iqamah-audio">Iqamah reminder sound</label>
+          <label for="iqamah-audio">{{ t("Iqamah reminder sound") }}</label>
           <div class="audio-choice">
             <div class="select-control"><select class="sel" id="iqamah-audio"{% if not iqamah_files %} disabled{% endif %}>
               {% for f in iqamah_files %}
-              <option value="{{ f.filename }}"{% if f.filename == selected_iqamah %} selected{% endif %}>{{ f.label }}</option>
+              <option value="{{ f.filename }}"{% if f.filename == selected_iqamah %} selected{% endif %}>{{ t(f.label) }}</option>
               {% else %}
-              <option value="">No sounds available</option>
+              <option value="">{{ t("No sounds available") }}</option>
               {% endfor %}
             </select>{{ icon('caretDown', 16, 'select-chevron') }}</div>
-            <button class="btn ghost" id="iqamah-preview" type="button"{% if not iqamah_files %} disabled{% endif %}>Preview</button>
+            <button class="btn ghost" id="iqamah-preview" type="button"{% if not iqamah_files %} disabled{% endif %}>{{ t("Preview") }}</button>
           </div>
           {% if iqamah_fallback and selected_iqamah %}
-          <span class="hint">Saved sound unavailable. Using Soft tap.</span>
+          <span class="hint">{{ t("Saved sound unavailable. Using Soft tap.") }}</span>
           {% endif %}
           <audio id="iqamah-player" preload="none"></audio>
         </div>
         <div class="minigrid">
           {% for name in prayer_names %}
           <div class="minibox">
-            <div class="ml">{{ name }}</div>
+            <div class="ml">{{ t(name) }}</div>
             <div class="stepper" data-prayer="{{ name }}">
-              <button type="button" data-step="-1" aria-label="Decrease {{ name }} iqamah offset">−</button>
+              <button type="button" data-step="-1" aria-label="{{ t("Decrease {prayer} iqamah offset", prayer=t(name)) }}">−</button>
               <span class="num">{{ config.iqamah_offsets.get(name, 15) }}</span>
-              <button type="button" data-step="1" aria-label="Increase {{ name }} iqamah offset">+</button>
+              <button type="button" data-step="1" aria-label="{{ t("Increase {prayer} iqamah offset", prayer=t(name)) }}">+</button>
             </div>
-            <div class="unit">minutes</div>
+            <div class="unit">{{ t("minutes") }}</div>
           </div>
           {% endfor %}
         </div>
-        <button class="btn block" style="margin-top:18px" id="save-offsets">{{ icon('clock', 15) }} Save iqamah settings</button>
+        <button class="btn block" style="margin-top:18px" id="save-offsets">{{ icon('clock', 15) }} {{ t("Save iqamah settings") }}</button>
       </div>
 
       <div class="row2">
         <div class="panel">
-          <div class="panel-h">{{ icon('calendar') }} Friday Sela
-            <button type="button" class="sw{% if not config.friday_sela_enabled %} off{% endif %}" data-config-key="friday_sela_enabled" role="switch" aria-label="Play Friday Sela" aria-checked="{{ 'true' if config.friday_sela_enabled else 'false' }}"></button>
+          <div class="panel-h">{{ icon('calendar') }} {{ t("Friday Sela") }}
+            <button type="button" class="sw{% if not config.friday_sela_enabled %} off{% endif %}" data-config-key="friday_sela_enabled" role="switch" aria-label='{{ t("Play Friday Sela") }}' aria-checked="{{ 'true' if config.friday_sela_enabled else 'false' }}"></button>
           </div>
-          <p class="pane-sub" style="margin:-4px 0 14px">Plays before Jummah (Friday Dhuhr) only.</p>
+          <p class="pane-sub" style="margin:-4px 0 14px">{{ t("Plays before Jummah (Friday Dhuhr) only.") }}</p>
           <div class="field">
-            <label for="sela-audio">Friday Sela recording</label>
+            <label for="sela-audio">{{ t("Friday Sela recording") }}</label>
             <div class="select-control"><select class="sel" id="sela-audio">
               {% for f in sela_files %}
-              <option value="{{ f.filename }}"{% if f.filename == config.friday_sela_audio_file %} selected{% endif %}>{{ f.label }}</option>
+              <option value="{{ f.filename }}"{% if f.filename == config.friday_sela_audio_file %} selected{% endif %}>{{ t(f.label) }}</option>
               {% endfor %}
             </select>{{ icon('caretDown', 16, 'select-chevron') }}</div>
           </div>
           <div style="height:14px"></div>
           <div class="field">
-            <label>Minutes before Dhuhr</label>
+            <label>{{ t("Minutes before Dhuhr") }}</label>
             <input class="inp" type="number" min="1" max="120" id="sela-offset" value="{{ config.friday_sela_offset }}">
           </div>
         </div>
 
         <div class="panel">
-          <div class="panel-h">{{ icon('moon') }} Do Not Disturb
-            <button type="button" class="sw{% if not config.dnd_enabled %} off{% endif %}" data-config-key="dnd_enabled" role="switch" aria-label="Do Not Disturb" aria-checked="{{ 'true' if config.dnd_enabled else 'false' }}"></button>
+          <div class="panel-h">{{ icon('moon') }} {{ t("Do Not Disturb") }}
+            <button type="button" class="sw{% if not config.dnd_enabled %} off{% endif %}" data-config-key="dnd_enabled" role="switch" aria-label='{{ t("Do Not Disturb") }}' aria-checked="{{ 'true' if config.dnd_enabled else 'false' }}"></button>
           </div>
-          <p class="pane-sub" style="margin:-4px 0 14px">Mute the Adhan during sleep hours.</p>
+          <p class="pane-sub" style="margin:-4px 0 14px">{{ t("Mute the Adhan during sleep hours.") }}</p>
           <div class="formgrid">
-            <div class="field"><label>Quiet from</label><input class="inp" type="time" id="dnd-start" value="{{ config.dnd_start }}"></div>
-            <div class="field"><label>Quiet until</label><input class="inp" type="time" id="dnd-end" value="{{ config.dnd_end }}"></div>
+            <div class="field"><label>{{ t("Quiet from") }}</label><input class="inp" type="time" id="dnd-start" value="{{ config.dnd_start }}"></div>
+            <div class="field"><label>{{ t("Quiet until") }}</label><input class="inp" type="time" id="dnd-end" value="{{ config.dnd_end }}"></div>
           </div>
         </div>
       </div>
@@ -645,64 +646,76 @@
     <!-- ============================ THE CALL ============================ -->
     <div class="tabpane hidden" data-tab="call">
       <div class="pane-head">
-        <div class="pane-title">{{ icon('muezzin', 22) }} The Call</div>
-        <p class="pane-sub">Choose the muezzin's recitation for each prayer. Volume now lives in the <strong>Speakers</strong> tab.</p>
+        <div class="pane-title">{{ icon('muezzin', 22) }} {{ t("The Call") }}</div>
+        <p class="pane-sub">{{ t("Choose a recitation for each prayer.") }}</p>
       </div>
 
       <div class="panel">
-        <div class="panel-h">{{ icon('muezzin') }} Adhan recitation</div>
+        <div class="panel-h">{{ icon('muezzin') }} {{ t("Adhan recitation") }}</div>
         <div style="display:flex;flex-direction:column;gap:14px">
           {% for name in prayer_names %}
           <div class="call-row" style="display:grid;grid-template-columns:120px 1fr auto;gap:12px;align-items:center">
-            <span style="display:flex;align-items:center;gap:9px;font-family:'Aref Ruqaa',serif;font-weight:700;font-size:16px">{{ icon(PMETA[name][1], 17, 'cmuted') }}{{ name }}</span>
-            <div class="select-control"><select class="sel adhan-audio" data-prayer="{{ name }}" aria-label="{{ name }} adhan recording">
+            <span style="display:flex;align-items:center;gap:9px;font-family:'Aref Ruqaa',serif;font-weight:700;font-size:16px">{{ icon(PMETA[name][1], 17, 'cmuted') }}{{ t(name) }}</span>
+            <div class="select-control"><select class="sel adhan-audio" data-prayer="{{ name }}" aria-label="{{ t("{prayer} adhan recording", prayer=t(name)) }}">
               {% if audio_files_by_prayer[name] %}
                 {% for f in audio_files_by_prayer[name] %}
-                <option value="{{ f.filename }}"{% if f.filename == config.adhan_audio_files.get(name) %} selected{% endif %}>{{ f.label }}</option>
+                <option value="{{ f.filename }}"{% if f.filename == config.adhan_audio_files.get(name) %} selected{% endif %}>{{ t(f.label) }}</option>
                 {% endfor %}
               {% else %}
-                <option value="" disabled selected>(no audio for {{ name }})</option>
+                <option value="" disabled selected>{{ t("No audio for {prayer}", prayer=t(name)) }}</option>
               {% endif %}
             </select>{{ icon('caretDown', 16, 'select-chevron') }}</div>
-            <button class="btn ghost preview-btn" data-prayer="{{ name }}">{{ icon('muezzin', 15) }} Preview</button>
+            <button class="btn ghost preview-btn" data-prayer="{{ name }}">{{ icon('muezzin', 15) }} {{ t("Preview") }}</button>
           </div>
           {% endfor %}
         </div>
         <div class="note" style="margin-top:16px">
           {{ icon('cloudMoon', 16) }}
-          <span>Fajr commonly uses a distinct recitation that includes <em>“aṣ-ṣalātu khayrun min an-nawm.”</em> Set it independently above.</span>
+          <span>{{ t("Fajr has its own recitation.") }}</span>
         </div>
         <audio id="preview-player" class="hidden"></audio>
-        <button class="btn block" style="margin-top:18px" id="save-recitations">{{ icon('muezzin', 15) }} Save recitations</button>
+        <button class="btn block" style="margin-top:18px" id="save-recitations">{{ icon('muezzin', 15) }} {{ t("Save recitations") }}</button>
       </div>
       <section class="panel" aria-labelledby="ezan-dua-heading">
         <div class="panel-h">
-          {{ icon('muezzin') }} <span id="ezan-dua-heading">Ezan duası</span>
-          <button type="button" class="sw{% if not config.ezan_dua_enabled %} off{% endif %}" data-config-key="ezan_dua_enabled" role="switch" aria-label="Play Ezan duası" aria-checked="{{ 'true' if config.ezan_dua_enabled else 'false' }}"{% if not ezan_dua_file and not config.ezan_dua_enabled %} disabled{% endif %}></button>
+          {{ icon('muezzin') }} <span id="ezan-dua-heading">{{ t("Ezan duası") }}</span>
+          <button type="button" class="sw{% if not config.ezan_dua_enabled %} off{% endif %}" data-config-key="ezan_dua_enabled" role="switch" aria-label='{{ t("Play Ezan duası") }}' aria-checked="{{ 'true' if config.ezan_dua_enabled else 'false' }}"{% if not ezan_dua_file and not config.ezan_dua_enabled %} disabled{% endif %}></button>
         </div>
         {% if ezan_dua_file %}
-        <p class="pane-sub">Plays after the scheduled Adhan finishes.</p>
-        <audio controls preload="none" src="{{ url_for('serve_audio', filename=ezan_dua_file) }}" aria-label="Preview Ezan duası"></audio>
+        <p class="pane-sub">{{ t("Plays after the scheduled Adhan finishes.") }}</p>
+        <audio controls preload="none" src="{{ url_for('serve_audio', filename=ezan_dua_file) }}" aria-label='{{ t("Preview Ezan duası") }}'></audio>
         {% else %}
-        <p class="pane-sub">Add an Ezan duası recording to turn this on.</p>
+        <p class="pane-sub">{{ t("Add an Ezan duası recording to turn this on.") }}</p>
         {% endif %}
+        <fieldset class="dua-prayers">
+          <legend>{{ t("Prayers for Ezan duası") }}</legend>
+          <div class="dua-prayer-list">
+            {% for prayer in prayer_names %}
+            {% set on = ezan_dua_prayers.get(prayer) is not sameas false %}
+            <div class="dua-prayer">
+              <label for="dua-prayer-{{ prayer }}">{{ t(prayer) }}</label>
+              <button id="dua-prayer-{{ prayer }}" type="button" class="sw{% if not on %} off{% endif %}" data-dua-prayer="{{ prayer }}" role="switch" aria-label='{{ t("Play Ezan duası after {prayer}", prayer=t(prayer)) }}' aria-checked="{{ 'true' if on else 'false' }}"></button>
+            </div>
+            {% endfor %}
+          </div>
+        </fieldset>
       </section>
     </div>
 
     <!-- ============================ SPEAKERS ============================ -->
     <div class="tabpane hidden" data-tab="speakers">
       <div class="pane-head">
-        <div class="pane-title">{{ icon('minaretWaves', 22) }} Speakers</div>
-        <p class="pane-sub">Connect speakers and choose when they play.</p>
+        <div class="pane-title">{{ icon('minaretWaves', 22) }} {{ t("Speakers") }}</div>
+        <p class="pane-sub">{{ t("Connect speakers and choose when they play.") }}</p>
       </div>
       <div style="display:flex;justify-content:flex-end;margin-top:-8px">
-        <button class="btn ghost" id="discover-btn">{{ icon('broadcast', 15) }}<span class="discover-label">Discover speakers</span></button>
+        <button class="btn ghost" id="discover-btn">{{ icon('broadcast', 15) }}<span class="discover-label">{{ t("Discover speakers") }}</span></button>
       </div>
 
       {% if config.speakers %}
       <div class="panel">
-        <div class="panel-h">{{ icon('speaker') }} Default volume<span class="sub">Used by speakers without a custom level</span></div>
-        <p class="pane-sub" style="margin:-4px 0 14px">Set the level every speaker falls back to — saved automatically. Override individual speakers below.</p>
+        <div class="panel-h">{{ icon('speaker') }} {{ t("Default volume") }}<span class="sub">{{ t("Used by speakers without a custom level") }}</span></div>
+        <p class="pane-sub" style="margin:-4px 0 14px">{{ t("Adjust each speaker below to give it its own volume.") }}</p>
         <div class="range">
           {{ icon('speaker', 15, 'cmuted') }}
           <input type="range" min="0" max="100" id="volume" value="{{ (config.volume * 100)|int }}">
@@ -713,27 +726,27 @@
 
       {% if config.speakers %}
       <div class="panel">
-        <button class="linkbtn" id="applyall-toggle">{{ icon('calendar', 14) }} Set one schedule for all speakers</button>
+        <button class="linkbtn" id="applyall-toggle">{{ icon('calendar', 14) }} {{ t("Set one schedule for all speakers") }}</button>
         <div id="applyall-body" class="sched hidden">
           <div class="sched-head">
             <div class="seg" data-seg="all">
-              <button class="on" data-kind="adhan">Adhan</button>
-              <button data-kind="iqamah">Iqamah</button>
+              <button class="on" data-kind="adhan">{{ t("Adhan") }}</button>
+              <button data-kind="iqamah">{{ t("Iqamah") }}</button>
             </div>
           </div>
           {% for kind in ['adhan','iqamah'] %}
           <div class="schedgrid sched-kind{% if kind == 'iqamah' %} hidden{% endif %}" data-kind="{{ kind }}">
             <div></div>
-            {% for label, idx in DAYS %}<div class="dh">{{ label }}</div>{% endfor %}
+            {% for label, idx in DAYS %}<div class="dh">{{ weekday_labels[idx] }}</div>{% endfor %}
             {% for name in prayer_names %}
-            <div class="pl">{{ icon(PMETA[name][1], 15) }}{{ name }}</div>
+            <div class="pl">{{ icon(PMETA[name][1], 15) }}{{ t(name) }}</div>
             {% for label, idx in DAYS %}
-            <div class="daycell"><button type="button" class="daydot on" data-prayer="{{ name }}" data-day="{{ idx }}" aria-label="{{ name }} {{ DAY_NAMES[idx] }}" aria-pressed="true"></button></div>
+            <div class="daycell"><button type="button" class="daydot on" data-prayer="{{ name }}" data-day="{{ idx }}" aria-label="{{ t(name) }} {{ t(DAY_NAMES[idx]) }}" aria-pressed="true"></button></div>
             {% endfor %}
             {% endfor %}
           </div>
           {% endfor %}
-          <button class="btn block" style="margin-top:16px" id="applyall-save">{{ icon('broadcast', 15) }} Apply to all speakers</button>
+          <button class="btn block" style="margin-top:16px" id="applyall-save">{{ icon('broadcast', 15) }} {{ t("Apply to all speakers") }}</button>
         </div>
       </div>
       {% endif %}
@@ -749,16 +762,16 @@
               <div class="spk-ic">{{ icon('speaker', 19) }}</div>
               <div style="min-width:0">
                 <div style="display:flex;align-items:center;gap:8px;min-width:0">
-                  <span class="spk-name">{{ name }}</span>
-                  {% if info.is_group %}<span class="tagpill">Group</span>{% endif %}
+                  <bdi class="spk-name">{{ name }}</bdi>
+                  {% if info.is_group %}<span class="tagpill">{{ t("Group") }}</span>{% endif %}
                 </div>
-                <div class="spk-model">{{ info.model or ('Speaker group' if info.is_group else 'Google Cast device') }}</div>
+                <div class="spk-model">{{ info.model or t('Group' if info.is_group else 'Google Cast device') }}</div>
               </div>
             </div>
             <div class="spk-actions">
-              <button class="btn ghost test-btn" data-speaker="{{ name }}">{{ icon('muezzin', 15) }} Test</button>
-              <button type="button" class="iconghost remove-btn" data-speaker="{{ name }}" aria-label="Remove {{ name }}">{{ icon('trash', 16) }}</button>
-              <button type="button" class="sw{% if not info.enabled %} off{% endif %}" data-speaker-toggle="{{ name }}" role="switch" aria-label="Enable {{ name }}" aria-checked="{{ 'true' if info.enabled else 'false' }}"></button>
+              <button class="btn ghost test-btn" data-speaker="{{ name }}">{{ icon('muezzin', 15) }} {{ t("Test") }}</button>
+              <button type="button" class="iconghost remove-btn" data-speaker="{{ name }}" aria-label="{{ t("Remove {name}", name=name) }}">{{ icon('trash', 16) }}</button>
+              <button type="button" class="sw{% if not info.enabled %} off{% endif %}" data-speaker-toggle="{{ name }}" role="switch" aria-label="{{ t("Enable {name}", name=name) }}" aria-checked="{{ 'true' if info.enabled else 'false' }}"></button>
             </div>
           </div>
 
@@ -766,56 +779,56 @@
             {{ icon('speaker', 15, 'cmuted') }}
             <input type="range" min="0" max="100" class="spk-volume" data-speaker="{{ name }}" value="{{ ((sp_vol if sp_vol is not none else config.volume) * 100)|int }}">
             <span class="val">{{ ((sp_vol if sp_vol is not none else config.volume) * 100)|int }}%</span>
-            <span class="tagpill vf-custom{% if sp_vol is none %} hidden{% endif %}" data-speaker="{{ name }}">{{ icon('sliders', 12) }} Custom</span>
-            <span class="vf-default{% if sp_vol is not none %} hidden{% endif %}" data-speaker="{{ name }}" style="font-size:11px;font-weight:600;color:var(--muted)">Default</span>
-            <button class="linkbtn spk-vol-reset{% if sp_vol is none %} hidden{% endif %}" data-speaker="{{ name }}" title="Reset to default volume" style="font-size:11.5px">reset</button>
+            <span class="tagpill vf-custom{% if sp_vol is none %} hidden{% endif %}" data-speaker="{{ name }}">{{ icon('sliders', 12) }} {{ t("Custom") }}</span>
+            <span class="vf-default{% if sp_vol is not none %} hidden{% endif %}" data-speaker="{{ name }}" style="font-size:11px;font-weight:600;color:var(--muted)">{{ t("Default") }}</span>
+            <button class="linkbtn spk-vol-reset{% if sp_vol is none %} hidden{% endif %}" data-speaker="{{ name }}" title='{{ t("Reset to default volume") }}' style="font-size:11.5px">{{ t("reset") }}</button>
           </div>
 
           <div class="refind">
             {{ icon('crosshair', 14) }}
-            <span>Re-find by:</span>
-            <div class="select-control"><select class="sel speaker-match-by" data-speaker="{{ name }}" aria-label="Find {{ name }} by">
-              <option value="device"{% if match_by != 'name' %} selected{% endif %}>This exact device</option>
-              <option value="name"{% if match_by == 'name' %} selected{% endif %}>Any device named “{{ name }}”</option>
+            <span>{{ t("Re-find by:") }}</span>
+            <div class="select-control"><select class="sel speaker-match-by" data-speaker="{{ name }}" aria-label="{{ t("Find {name} by", name=name) }}">
+              <option value="device"{% if match_by != 'name' %} selected{% endif %}>{{ t("This exact device") }}</option>
+              <option value="name"{% if match_by == 'name' %} selected{% endif %}>{{ t("Any device named “{name}”", name=name) }}</option>
             </select>{{ icon('caretDown', 16, 'select-chevron') }}</div>
             {% if match_by != 'name' and not info.get('uuid') %}
-            <span class="warnflag" title="No device ID stored yet — run Discover so this speaker can be pinned to its exact unit.">⚠ no ID yet</span>
+            <span class="warnflag" title="{{ t("Discover speakers to identify this device.") }}">{{ t("⚠ no ID yet") }}</span>
             {% endif %}
           </div>
 
           <div style="margin-top:12px">
-            <button class="linkbtn sched-toggle" data-speaker="{{ name }}">{{ icon('calendar', 14) }}<span class="sched-toggle-label">Edit prayer schedule</span></button>
+            <button class="linkbtn sched-toggle" data-speaker="{{ name }}">{{ icon('calendar', 14) }}<span class="sched-toggle-label">{{ t("Edit prayer schedule") }}</span></button>
             <div class="sched hidden">
               <div class="sched-head">
                 <div class="seg" data-seg="{{ name }}">
-                  <button type="button" class="on" data-kind="adhan" aria-pressed="true">Adhan</button>
-                  <button type="button" data-kind="iqamah" aria-pressed="false">Iqamah</button>
-                  <button type="button" data-kind="ezan-dua" aria-pressed="false">Ezan duası</button>
+                  <button type="button" class="on" data-kind="adhan" aria-pressed="true">{{ t("Adhan") }}</button>
+                  <button type="button" data-kind="iqamah" aria-pressed="false">{{ t("Iqamah") }}</button>
+                  <button type="button" data-kind="ezan-dua" aria-pressed="false">{{ t("Ezan duası") }}</button>
                 </div>
-                <button class="linkbtn logs-btn" data-speaker="{{ name }}">{{ icon('fileText', 14) }} Logs</button>
+                <button class="linkbtn logs-btn" data-speaker="{{ name }}">{{ icon('fileText', 14) }} {{ t("Logs") }}</button>
               </div>
               {% for kind in ['adhan','iqamah'] %}
               {% set sched = info.get('schedule') if kind == 'adhan' else (info.get('iqamah_schedule') if info.get('iqamah_schedule') is not none else info.get('schedule')) %}
               <div class="schedgrid sched-kind{% if kind == 'iqamah' %} hidden{% endif %}" data-speaker="{{ name }}" data-kind="{{ kind }}">
                 <div></div>
-                {% for label, idx in DAYS %}<div class="dh">{{ label }}</div>{% endfor %}
+                {% for label, idx in DAYS %}<div class="dh">{{ weekday_labels[idx] }}</div>{% endfor %}
                 {% for prayer in prayer_names %}
                 {% set pdays = sched.get(prayer) if sched else none %}
-                <div class="pl">{{ icon(PMETA[prayer][1], 15) }}{{ prayer }}</div>
+                <div class="pl">{{ icon(PMETA[prayer][1], 15) }}{{ t(prayer) }}</div>
                 {% for label, idx in DAYS %}
                 {% set active = (sched is none) or (prayer not in sched) or (pdays is none) or (idx in pdays) %}
-                <div class="daycell"><button type="button" class="daydot{% if active %} on{% endif %}" data-prayer="{{ prayer }}" data-day="{{ idx }}" aria-label="{{ prayer }} {{ DAY_NAMES[idx] }}" aria-pressed="{{ 'true' if active else 'false' }}"></button></div>
+                <div class="daycell"><button type="button" class="daydot{% if active %} on{% endif %}" data-prayer="{{ prayer }}" data-day="{{ idx }}" aria-label="{{ t(prayer) }} {{ t(DAY_NAMES[idx]) }}" aria-pressed="{{ 'true' if active else 'false' }}"></button></div>
                 {% endfor %}
                 {% endfor %}
               </div>
               {% endfor %}
               <div class="sched-kind hidden dua-speaker-setting" data-kind="ezan-dua">
-                <p class="pane-sub">Follow the Adhan schedule for this speaker.</p>
-                <button type="button" class="sw{% if not info.get('ezan_dua_enabled', true) %} off{% endif %}" data-dua-speaker="{{ name }}" role="switch" aria-label="Play Ezan duası on {{ name }}" aria-checked="{{ 'true' if info.get('ezan_dua_enabled', true) else 'false' }}"></button>
+                <p class="pane-sub">{{ t("Follow the Adhan schedule for this speaker.") }}</p>
+                <button type="button" class="sw{% if not info.get('ezan_dua_enabled', true) %} off{% endif %}" data-dua-speaker="{{ name }}" role="switch" aria-label="{{ t("Play Ezan duası on {name}", name=name) }}" aria-checked="{{ 'true' if info.get('ezan_dua_enabled', true) else 'false' }}"></button>
               </div>
               {% if info.get('iqamah_schedule') is none %}
               <div class="sched-kind hidden" data-kind="iqamah">
-                <p class="pane-sub iqamah-hint">Iqamah follows the Adhan schedule until you customize it here.</p>
+                <p class="pane-sub iqamah-hint">{{ t("Iqamah follows the Adhan schedule until you customize it here.") }}</p>
               </div>
               {% endif %}
             </div>
@@ -824,33 +837,33 @@
         {% endfor %}
       </div>
       {% else %}
-      <div class="note">{{ icon('info', 16) }}<span>No speakers discovered yet. Click <strong>Discover speakers</strong> to scan your network for Google Nest / Cast devices.</span></div>
+      <div class="note">{{ icon('info', 16) }}<span>{{ t("Discover Google Cast speakers on your network.") }}</span></div>
       {% endif %}
       <section class="panel bluetooth-card" id="bluetooth-speakers" aria-labelledby="bluetooth-heading" hidden>
-        <div class="panel-h" id="bluetooth-heading">{{ icon('speaker') }} Bluetooth speaker</div>
+        <div class="panel-h" id="bluetooth-heading">{{ icon('speaker') }} {{ t("Bluetooth speaker") }}</div>
         <div class="bluetooth-device">
           <div>
-            <div class="bluetooth-name" id="bluetooth-selection"></div>
+            <div class="bluetooth-name" id="bluetooth-selection" dir="auto"></div>
             <p class="pane-sub" id="bluetooth-schedule" hidden></p>
           </div>
           <span class="bluetooth-badge" id="bluetooth-connection" hidden></span>
         </div>
         <div class="bluetooth-actions">
-          <button class="btn" type="button" id="bluetooth-test" hidden>{{ icon('muezzin', 16) }} Test sound</button>
-          <button class="btn ghost" type="button" id="bluetooth-reconnect" hidden>Reconnect</button>
+          <button class="btn" type="button" id="bluetooth-test" hidden>{{ icon('muezzin', 16) }} {{ t("Test sound") }}</button>
+          <button class="btn ghost" type="button" id="bluetooth-reconnect" hidden>{{ t("Reconnect") }}</button>
           <button class="btn ghost" type="button" id="bluetooth-enable" hidden></button>
-          <button class="btn ghost" type="button" id="bluetooth-scan">Find a speaker</button>
-          <button class="btn ghost" type="button" id="bluetooth-unpair" hidden>Unpair speaker</button>
-          <button class="btn ghost" type="button" id="bluetooth-remove" hidden>Remove from Bilal</button>
+          <button class="btn ghost" type="button" id="bluetooth-scan">{{ t("Find a speaker") }}</button>
+          <button class="btn ghost" type="button" id="bluetooth-unpair" hidden>{{ t("Unpair speaker") }}</button>
+          <button class="btn ghost" type="button" id="bluetooth-remove" hidden>{{ t("Remove from Bilal") }}</button>
         </div>
         <div class="bluetooth-picker" id="bluetooth-picker" hidden>
           <div class="field">
-            <label for="bluetooth-devices">Nearby devices</label>
+            <label for="bluetooth-devices">{{ t("Nearby devices") }}</label>
             <div class="select-control"><select class="sel" id="bluetooth-devices"></select>{{ icon('caretDown', 16, 'select-chevron') }}</div>
           </div>
-          <button class="btn" type="button" id="bluetooth-pair" disabled>Pair and connect</button>
+          <button class="btn" type="button" id="bluetooth-pair" disabled>{{ t("Pair and connect") }}</button>
         </div>
-        <p class="pane-sub" id="bluetooth-hint">Put the speaker in pairing mode before scanning.</p>
+        <p class="pane-sub" id="bluetooth-hint">{{ t("Put the speaker in pairing mode before scanning.") }}</p>
         <p class="pane-sub bluetooth-feedback" id="bluetooth-status" role="status"></p>
       </section>
     </div>
@@ -858,52 +871,54 @@
     <!-- ============================ SETTINGS ============================ -->
     <div class="tabpane hidden" data-tab="settings">
       <div class="pane-head">
-        <div class="pane-title">{{ icon('sliders', 22) }} Settings</div>
-        <p class="pane-sub">Appearance, location, and how prayer times are calculated.</p>
+        <div class="pane-title">{{ icon('sliders', 22) }} {{ t("Settings") }}</div>
+        <p class="pane-sub">{{ t("Appearance, location, and how prayer times are calculated.") }}</p>
       </div>
 
+      <section class="panel">{{ language_picker(t, lang, languages) }}</section>
+
       <div class="panel">
-        <div class="panel-h">{{ icon('moonStars') }} Appearance</div>
-        <p class="pane-sub" style="margin:-4px 0 14px">Pick a theme and mode. Your choice is remembered on this device.</p>
+        <div class="panel-h">{{ icon('moonStars') }} {{ t("Appearance") }}</div>
+        <p class="pane-sub" style="margin:-4px 0 14px">{{ t("Pick a theme and mode. Your choice is remembered on this device.") }}</p>
         <div class="themegrid">
           <button class="swatch" data-swatch="sakina">
             <div class="swatch-bar"><span style="background:#2f6b46"></span><span style="background:#a9852f"></span><span style="background:#f3eee3"></span></div>
             <div class="swatch-name">Sakina</div>
-            <div class="swatch-desc">Warm &amp; serene</div>
+            <div class="swatch-desc">{{ t("Warm & serene") }}</div>
           </button>
           <button class="swatch" data-swatch="layl">
             <div class="swatch-bar"><span style="background:#4cc59a"></span><span style="background:#d2a85a"></span><span style="background:#14171a"></span></div>
             <div class="swatch-name">Layl</div>
-            <div class="swatch-desc">Refined jade</div>
+            <div class="swatch-desc">{{ t("Refined jade") }}</div>
           </button>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;margin-top:18px;flex-wrap:wrap;gap:10px">
-          <span style="font-size:13px;font-weight:600;color:var(--ink)">Mode</span>
+          <span style="font-size:13px;font-weight:600;color:var(--ink)">{{ t("Mode") }}</span>
           <div class="seg" id="mode-seg">
-            <button data-mode-opt="light">{{ icon('sun', 14) }}Light</button>
-            <button data-mode-opt="dark">{{ icon('moon', 14) }}Dark</button>
-            <button data-mode-opt="system">{{ icon('monitor', 14, 'i-sys-desktop') }}{{ icon('phone', 14, 'i-sys-mobile') }}System</button>
+            <button data-mode-opt="light">{{ icon('sun', 14) }}{{ t("Light") }}</button>
+            <button data-mode-opt="dark">{{ icon('moon', 14) }}{{ t("Dark") }}</button>
+            <button data-mode-opt="system">{{ icon('monitor', 14, 'i-sys-desktop') }}{{ icon('phone', 14, 'i-sys-mobile') }}{{ t("System") }}</button>
           </div>
         </div>
       </div>
 
       <div class="panel">
-        <div class="panel-h">{{ icon('mapPin') }} Location</div>
+        <div class="panel-h">{{ icon('mapPin') }} {{ t("Location") }}</div>
         <div class="formgrid">
-          <div class="field"><label>Latitude</label><input class="inp" id="lat" type="number" step="any" value="{{ config.latitude if config.latitude is not none else '' }}"></div>
-          <div class="field"><label>Longitude</label><input class="inp" id="lon" type="number" step="any" value="{{ config.longitude if config.longitude is not none else '' }}"></div>
-          <div class="field"><label>City</label><input class="inp" id="city" type="text" value="{{ config.city if config.city and config.city != 'Unknown' else '' }}"></div>
-          <div class="field"><label>Country</label><input class="inp" id="country" type="text" value="{{ config.country if config.country and config.country != 'Unknown' else '' }}"></div>
-          <div class="field span2"><label>Timezone</label><input class="inp" id="timezone" type="text" placeholder="e.g. America/Chicago" value="{{ config.timezone if config.timezone and config.timezone != 'UTC' else '' }}"></div>
+          <div class="field"><label>{{ t("Latitude") }}</label><input class="inp" id="lat" type="number" step="any" value="{{ config.latitude if config.latitude is not none else '' }}"></div>
+          <div class="field"><label>{{ t("Longitude") }}</label><input class="inp" id="lon" type="number" step="any" value="{{ config.longitude if config.longitude is not none else '' }}"></div>
+          <div class="field"><label>{{ t("City") }}</label><input class="inp" id="city" type="text" value="{{ config.city if config.city and config.city != 'Unknown' else '' }}"></div>
+          <div class="field"><label>{{ t("Country") }}</label><input class="inp" id="country" type="text" value="{{ config.country if config.country and config.country != 'Unknown' else '' }}"></div>
+          <div class="field span2"><label>{{ t("Timezone") }}</label><input class="inp" id="timezone" type="text" dir="ltr" placeholder='{{ t("e.g. America/Chicago") }}' value="{{ config.timezone if config.timezone and config.timezone != 'UTC' else '' }}"></div>
         </div>
         <div style="display:flex;gap:18px;margin-top:14px;flex-wrap:wrap">
-          <button class="linkbtn" id="detect-btn">{{ icon('broadcast', 14) }} Auto-detect from IP</button>
-          <button class="linkbtn" id="geocode-toggle">{{ icon('mapPin', 14) }} Look up by address</button>
+          <button class="linkbtn" id="detect-btn">{{ icon('broadcast', 14) }} {{ t("Auto-detect from IP") }}</button>
+          <button class="linkbtn" id="geocode-toggle">{{ icon('mapPin', 14) }} {{ t("Look up by address") }}</button>
         </div>
         <div id="geocode-row" class="hidden" style="margin-top:12px">
           <div style="display:flex;gap:8px">
-            <input class="inp" id="address" type="text" placeholder="e.g. Austin, TX or 123 Main St, Dallas">
-            <button class="btn ghost" id="geocode-btn">Look up</button>
+            <input class="inp" id="address" type="text" placeholder='{{ t("e.g. Austin, TX or 123 Main St, Dallas") }}'>
+            <button class="btn ghost" id="geocode-btn">{{ t("Look up") }}</button>
           </div>
           <p id="geocode-status" class="hint" style="margin-top:6px;color:var(--muted);font-size:11.5px"></p>
         </div>
@@ -911,39 +926,39 @@
 
       <div class="row2">
         <div class="panel">
-          <div class="panel-h">{{ icon('clock') }} Calculation method</div>
+          <div class="panel-h">{{ icon('clock') }} {{ t("Calculation method") }}</div>
           <div class="field">
-            <label for="calc-method">Method</label>
+            <label for="calc-method">{{ t("Method") }}</label>
             <div class="select-control"><select class="sel" id="calc-method">
               {% for m in methods %}
-              <option value="{{ m }}"{% if m == config.calculation_method %} selected{% endif %}>{{ m }}</option>
+              <option value="{{ m }}"{% if m == config.calculation_method %} selected{% endif %}>{{ method_label(m) }}</option>
               {% endfor %}
             </select>{{ icon('caretDown', 16, 'select-chevron') }}</div>
           </div>
-          <p class="pane-sub" style="margin-top:10px">Determines Fajr and Isha twilight angles. ISNA suits most of North America.</p>
+          <p class="pane-sub" style="margin-top:10px">{{ t("Determines Fajr and Isha twilight angles. ISNA suits most of North America.") }}</p>
         </div>
         <div class="panel">
-          <div class="panel-h">{{ icon('wifi') }} Network</div>
+          <div class="panel-h">{{ icon('wifi') }} {{ t("Network") }}</div>
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
-            <span class="tagpill" id="wifi-pill">{{ icon('wifi', 13) }} <span id="wifi-pill-text">Checking…</span></span>
+            <span class="tagpill" id="wifi-pill">{{ icon('wifi', 13) }} <span id="wifi-pill-text">{{ t("Checking…") }}</span></span>
             <span style="font-size:13px;color:var(--muted)" id="wifi-detail"></span>
           </div>
           <div class="note">
             {{ icon('info', 16) }}
-            <span>To change networks, SSH to the Pi and run <code>sudo nmcli device wifi connect "SSID" password "…"</code>.</span>
+            <span>{{ t("Add Wi-Fi networks from the Raspberry Pi.") }}</span>
           </div>
         </div>
       </div>
 
-      <button class="btn block" id="save-settings">{{ icon('sliders', 15) }} Save settings</button>
+      <button class="btn block" id="save-settings">{{ icon('sliders', 15) }} {{ t("Save settings") }}</button>
     </div>
 
   </div>
 
   <!-- Bottom tabs (mobile) -->
-  <nav class="botbar" aria-label="Dashboard">
+  <nav class="botbar" aria-label='{{ t("Dashboard") }}'>
     {% for tid, label, ic in TABS %}
-    <button type="button" class="bt{% if tid == 'today' %} active{% endif %}" data-tab-btn="{{ tid }}">{{ icon(ic, 21) }}{{ label }}</button>
+    <button type="button" class="bt{% if tid == 'today' %} active{% endif %}" data-tab-btn="{{ tid }}">{{ icon(ic, 21) }}{{ t(label) }}</button>
     {% endfor %}
   </nav>
 
@@ -954,21 +969,32 @@
   <div class="modal hidden" id="log-modal">
     <div class="sheet">
       <div class="sheet-h">
-        <div class="t">{{ icon('fileText', 18) }}<span id="log-title">Playback log</span></div>
-        <button type="button" class="iconbtn" id="log-close" aria-label="Close playback log">{{ icon('signOut', 16) }}</button>
+        <div class="t">{{ icon('fileText', 18) }}<span id="log-title">{{ t("Playback log") }}</span></div>
+        <button type="button" class="iconbtn" id="log-close" aria-label='{{ t("Close playback log") }}'>{{ icon('signOut', 16) }}</button>
       </div>
-      <div class="sheet-b" id="log-body"><p class="pane-sub">Loading…</p></div>
+      <div class="sheet-b" id="log-body"><p class="pane-sub">{{ t("Loading…") }}</p></div>
       <div class="sheet-f">
         <span id="log-count"></span>
         <div style="display:flex;gap:14px">
-          <button class="linkbtn" id="log-refresh">{{ icon('broadcast', 14) }} Refresh</button>
-          <button class="linkbtn" id="log-clear" style="color:#d9534f">{{ icon('trash', 14) }} Clear all</button>
+          <button class="linkbtn" id="log-refresh">{{ icon('broadcast', 14) }} {{ t("Refresh") }}</button>
+          <button class="linkbtn" id="log-clear" style="color:#d9534f">{{ icon('trash', 14) }} {{ t("Clear all") }}</button>
         </div>
       </div>
     </div>
   </div>
 
   <script>
+    const bilalMessages = {{ messages|tojson }};
+    function t(message, values) {
+      const text = Object.hasOwn(bilalMessages, message) ? bilalMessages[message] : message;
+      return values ? text.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? '') : text;
+    }
+    function uiError(message, fallback) {
+      if (!message || (document.documentElement.lang !== 'en' && !Object.hasOwn(bilalMessages, message))) {
+        return t(fallback);
+      }
+      return t(message);
+    }
   (function () {
     "use strict";
     var PRAYERS = {{ prayer_names | tojson }};
@@ -1053,19 +1079,19 @@
     }
     function saveConfig(partial, okMsg) {
       return postJSON('/api/config', partial).then(function (r) {
-        if (r.ok) { if (okMsg) toast(okMsg); return true; }
+        if (r.ok) { if (okMsg) toast(t(okMsg)); return true; }
         return r.json().then(function (d) {
-          toast(d && d.errors && d.errors[0] ? d.errors[0] : 'Save failed', true); return false;
-        }).catch(function () { toast('Save failed', true); return false; });
-      }).catch(function () { toast('Network error', true); return false; });
+          toast(uiError(d?.errors?.[0], 'Save failed'), true); return false;
+        }).catch(function () { toast(t('Save failed'), true); return false; });
+      }).catch(function () { toast(t('Network error'), true); return false; });
     }
     function saveSpeakers(partial, okMsg) {
       return postJSON('/api/speakers', partial).then(function (r) {
-        if (r.ok) { if (okMsg) toast(okMsg); return true; }
+        if (r.ok) { if (okMsg) toast(t(okMsg)); return true; }
         return r.json().then(function (d) {
-          toast((d && (d.error || (d.errors && d.errors[0]))) || 'Save failed', true); return false;
-        }).catch(function () { toast('Save failed', true); return false; });
-      }).catch(function () { toast('Network error', true); return false; });
+          toast(uiError(d?.error || d?.errors?.[0], 'Save failed'), true); return false;
+        }).catch(function () { toast(t('Save failed'), true); return false; });
+      }).catch(function () { toast(t('Network error'), true); return false; });
     }
 
     /* ---------- switches ---------- */
@@ -1077,16 +1103,21 @@
     $$('.sw').forEach(function (sw) {
       sw.addEventListener('click', function () {
         var newOn = isOff(sw); /* currently off → turning on */
-        if (sw.dataset.configKey) {
+        if (sw.dataset.duaPrayer || sw.dataset.configKey === 'ezan_dua_enabled') {
+          const controls = $$('[data-dua-prayer], [data-config-key="ezan_dua_enabled"]').filter(control => !control.disabled);
+          const change = sw.dataset.duaPrayer
+            ? {ezan_dua_prayers: {[sw.dataset.duaPrayer]: newOn}}
+            : {ezan_dua_enabled: newOn};
+          setOn(sw, newOn);
+          controls.forEach(control => { control.disabled = true; });
+          saveConfig(change, t("Saved")).then(saved => {
+            if (!saved) setOn(sw, !newOn);
+            controls.forEach(control => { control.disabled = false; });
+          });
+        } else if (sw.dataset.configKey) {
           var key = sw.dataset.configKey;
           $$('.sw').forEach(function (e) { if (e.dataset.configKey === key) setOn(e, newOn); });
-          var p = {}; p[key] = newOn;
-          if (key === 'ezan_dua_enabled') sw.disabled = true;
-          saveConfig(p, 'Saved').then(function (saved) {
-            if (key !== 'ezan_dua_enabled') return;
-            if (!saved) setOn(sw, !newOn);
-            sw.disabled = false;
-          });
+          var p = {}; p[key] = newOn; saveConfig(p, t("Saved"));
         } else if (sw.dataset.speakerToggle) {
           var name = sw.dataset.speakerToggle;
           $$('.sw').forEach(function (e) { if (e.dataset.speakerToggle === name) setOn(e, newOn); });
@@ -1095,7 +1126,7 @@
           var update = {[sw.dataset.duaSpeaker]: {ezan_dua_enabled: newOn}};
           setOn(sw, newOn);
           sw.disabled = true;
-          saveSpeakers(update, 'Saved').then(function (saved) {
+          saveSpeakers(update, t("Saved")).then(function (saved) {
             if (!saved) setOn(sw, !newOn);
             sw.disabled = false;
           });
@@ -1103,7 +1134,7 @@
           setOn(sw, newOn);
           var skip = [];
           $$('.sw').forEach(function (e) { if (e.dataset.skipPrayer && isOff(e)) skip.push(e.dataset.skipPrayer); });
-          saveConfig({ skip_prayers: skip }, newOn ? (sw.dataset.skipPrayer + ' on') : (sw.dataset.skipPrayer + ' skipped'));
+          saveConfig({ skip_prayers: skip }, newOn ? t("{prayer} on", {prayer: t(sw.dataset.skipPrayer)}) : t("{prayer} skipped", {prayer: t(sw.dataset.skipPrayer)}));
         }
       });
     });
@@ -1114,7 +1145,7 @@
       var target = new Date(cd.dataset.iso).getTime();
       var tick = function () {
         var diff = Math.max(0, Math.floor((target - Date.now()) / 1000));
-        if (diff === 0) { cd.textContent = 'Now'; setTimeout(function () { location.reload(); }, 60000); return; }
+        if (diff === 0) { cd.textContent = t("Now"); setTimeout(function () { location.reload(); }, 60000); return; }
         var h = Math.floor(diff / 3600), m = Math.floor((diff % 3600) / 60), s = diff % 60;
         cd.textContent = h + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
       };
@@ -1141,9 +1172,9 @@
     const iqamahPreview = $('#iqamah-preview');
     iqamahSound.dataset.initial = iqamahSound.value;
     iqamahSound.addEventListener('change', () => iqamahPlayer.pause());
-    iqamahPlayer.addEventListener('play', () => { iqamahPreview.textContent = 'Stop'; });
+    iqamahPlayer.addEventListener('play', () => { iqamahPreview.textContent = t("Stop"); });
     ['pause', 'ended'].forEach(event => {
-      iqamahPlayer.addEventListener(event, () => { iqamahPreview.textContent = 'Preview'; });
+      iqamahPlayer.addEventListener(event, () => { iqamahPreview.textContent = t("Preview"); });
     });
     iqamahPreview.addEventListener('click', () => {
       if (!iqamahPlayer.paused) {
@@ -1152,7 +1183,7 @@
       }
       $('#preview-player').pause();
       iqamahPlayer.src = '/audio/' + encodeURIComponent(iqamahSound.value);
-      iqamahPlayer.play().catch(() => toast('This sound could not play.', true));
+      iqamahPlayer.play().catch(() => toast(t("This sound could not play."), true));
     });
     var saveOffsets = $('#save-offsets');
     if (saveOffsets) saveOffsets.addEventListener('click', function () {
@@ -1162,7 +1193,7 @@
       if (iqamahSound.value && iqamahSound.value !== iqamahSound.dataset.initial) {
         settings.iqamah_audio_file = iqamahSound.value;
       }
-      saveConfig(settings, 'Iqamah settings saved').then(function (saved) {
+      saveConfig(settings, t("Iqamah settings saved")).then(function (saved) {
         if (saved && settings.iqamah_audio_file) {
           iqamahSound.dataset.initial = settings.iqamah_audio_file;
           var hint = $('.iqamah-sound .hint');
@@ -1174,7 +1205,7 @@
     /* ---------- Friday Sela + DND auto-save ---------- */
     function bindChange(id, build) {
       var el = $('#' + id); if (!el) return;
-      el.addEventListener('change', function () { saveConfig(build(), 'Saved'); });
+      el.addEventListener('change', function () { saveConfig(build(), t("Saved")); });
     }
     bindChange('sela-audio', function () { return { friday_sela_audio_file: $('#sela-audio').value }; });
     bindChange('sela-offset', function () { return { friday_sela_offset: parseInt($('#sela-offset').value, 10) || 45 }; });
@@ -1197,7 +1228,7 @@
     if (saveRecitations) saveRecitations.addEventListener('click', function () {
       var files = {};
       $$('.adhan-audio').forEach(function (sel) { if (sel.value) files[sel.dataset.prayer] = sel.value; });
-      saveConfig({ adhan_audio_files: files }, 'Recitations saved');
+      saveConfig({ adhan_audio_files: files }, t("Recitations saved"));
     });
 
     /* ---------- Speakers: default volume (auto-saves) ---------- */
@@ -1221,7 +1252,7 @@
           }
         });
         clearTimeout(volTimer);
-        volTimer = setTimeout(function () { saveConfig({ volume: pct / 100 }, 'Default volume saved'); }, 350);
+        volTimer = setTimeout(function () { saveConfig({ volume: pct / 100 }, t("Default volume saved")); }, 350);
       });
     }
 
@@ -1236,7 +1267,7 @@
         timezone: $('#timezone').value.trim(),
         calculation_method: $('#calc-method').value
       };
-      saveConfig(body, 'Settings saved').then(function (ok) { if (ok) setTimeout(function () { location.reload(); }, 900); });
+      saveConfig(body, t("Settings saved")).then(function (ok) { if (ok) setTimeout(function () { location.reload(); }, 900); });
     });
     function applyLocation(d) {
       $('#lat').value = d.latitude; $('#lon').value = d.longitude;
@@ -1250,9 +1281,9 @@
       fetch('/api/detect-location', { method: 'POST' }).then(function (r) {
         return r.json().then(function (d) { return { ok: r.ok, d: d }; }).catch(function () { return { ok: r.ok, d: {} }; });
       }).then(function (res) {
-        if (res.ok) { applyLocation(res.d); toast('Detected: ' + res.d.city + ', ' + res.d.country); }
-        else { toast((res.d && res.d.error) || 'Could not detect location from IP', true); }
-      }).catch(function () { toast('Network error during detection', true); })
+        if (res.ok) { applyLocation(res.d); toast(t("Detected: {location}", {location: [res.d.city, res.d.country].join(', ')})); }
+        else { toast(uiError(res.d?.error, "Could not detect location from IP"), true); }
+      }).catch(function () { toast(t("Network error during detection"), true); })
         .then(function () { detectBtn.disabled = false; });
     });
     var geoToggle = $('#geocode-toggle');
@@ -1261,8 +1292,8 @@
     if (geoBtn) geoBtn.addEventListener('click', function () {
       var address = $('#address').value.trim();
       var status = $('#geocode-status');
-      if (!address) { status.textContent = 'Enter an address first.'; return; }
-      geoBtn.disabled = true; status.textContent = 'Contacting OpenStreetMap…';
+      if (!address) { status.textContent = t("Enter an address first."); return; }
+      geoBtn.disabled = true; status.textContent = t("Contacting OpenStreetMap…");
       postJSON('/api/geocode', { address: address }).then(function (r) {
         return r.json().then(function (d) { return { ok: r.ok, d: d }; });
       }).then(function (res) {
@@ -1270,12 +1301,12 @@
           applyLocation(res.d);
           status.textContent = res.d.city + ', ' + res.d.country + ' — ' + res.d.timezone +
             ' (' + Number(res.d.latitude).toFixed(4) + ', ' + Number(res.d.longitude).toFixed(4) + ')';
-          toast('Found: ' + res.d.city + ', ' + res.d.country);
+          toast(t("Found: {location}", {location: [res.d.city, res.d.country].join(', ')}));
         } else {
-          status.textContent = (res.d && res.d.error) || 'Lookup failed';
-          toast('Lookup failed', true);
+          status.textContent = uiError(res.d?.error, "Lookup failed");
+          toast(t("Lookup failed"), true);
         }
-      }).catch(function () { status.textContent = 'Network error. Enter coordinates manually.'; toast('Network error', true); })
+      }).catch(function () { status.textContent = t("Network error. Enter coordinates manually."); toast(t("Network error"), true); })
         .then(function () { geoBtn.disabled = false; });
     });
 
@@ -1283,32 +1314,32 @@
     var discoverBtn = $('#discover-btn');
     if (discoverBtn) discoverBtn.addEventListener('click', function () {
       var label = discoverBtn.querySelector('.discover-label');
-      discoverBtn.disabled = true; if (label) label.textContent = 'Scanning…';
+      discoverBtn.disabled = true; if (label) label.textContent = t("Scanning…");
       fetch('/api/discover-speakers', { method: 'POST' }).then(function (r) {
-        if (!r.ok) { toast('Discovery failed', true); return null; }
+        if (!r.ok) { toast(t("Discovery failed"), true); return null; }
         return r.json();
       }).then(function (d) {
-        if (d) { toast('Found ' + d.speakers.length + ' speaker(s)'); setTimeout(function () { location.reload(); }, 1200); }
-        else { discoverBtn.disabled = false; if (label) label.textContent = 'Discover speakers'; }
-      }).catch(function () { toast('Network error', true); discoverBtn.disabled = false; if (label) label.textContent = 'Discover speakers'; });
+        if (d) { toast(t("Speakers found: {count}", {count: d.speakers.length})); setTimeout(function () { location.reload(); }, 1200); }
+        else { discoverBtn.disabled = false; if (label) label.textContent = t("Discover speakers"); }
+      }).catch(function () { toast(t("Network error"), true); discoverBtn.disabled = false; if (label) label.textContent = t("Discover speakers"); });
     });
     $$('.test-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var name = btn.dataset.speaker;
-        toast('Testing on ' + name + '…');
+        toast(t("Testing {name}…", {name}));
         postJSON('/api/test-speaker', { speaker: name }).then(function (r) {
-          toast(r.ok ? 'Playback started on ' + name + '. Check playback history for the result.' : 'Test failed for ' + name, !r.ok);
-        }).catch(function () { toast('Test failed for ' + name, true); });
+          toast(r.ok ? t("Playback started on {name}.", {name}) : t("Test failed for {name}", {name}), !r.ok);
+        }).catch(function () { toast(t("Test failed for {name}", {name}), true); });
       });
     });
     $$('.remove-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var name = btn.dataset.speaker;
-        if (!confirm('Remove "' + name + '" from saved speakers?')) return;
+        if (!confirm(t("Remove {name} from saved speakers?", {name}))) return;
         fetch('/api/speakers/' + encodeURIComponent(name), { method: 'DELETE' }).then(function (r) {
-          if (r.ok) { toast('Removed ' + name); setTimeout(function () { location.reload(); }, 600); }
-          else toast('Failed to remove ' + name, true);
-        }).catch(function () { toast('Network error', true); });
+          if (r.ok) { toast(t("Removed {name}", {name})); setTimeout(function () { location.reload(); }, 600); }
+          else toast(t("Could not remove {name}", {name}), true);
+        }).catch(function () { toast(t("Network error"), true); });
       });
     });
     /* flag a speaker's volume row as Custom (own level) or Default (follows the global) */
@@ -1339,14 +1370,14 @@
         var slider = range ? range.querySelector('.spk-volume') : null;
         if (slider) { slider.value = GLOBAL_VOLUME; range.querySelector('.val').textContent = GLOBAL_VOLUME + '%'; }
         setVolFlags(range, false);
-        var body = {}; body[name] = { volume: null }; saveSpeakers(body, 'Reset to default volume');
+        var body = {}; body[name] = { volume: null }; saveSpeakers(body, t("Reset to default volume"));
       });
     });
     $$('.speaker-match-by').forEach(function (sel) {
       sel.addEventListener('change', function () {
         var name = sel.dataset.speaker;
         var body = {}; body[name] = { match_by: sel.value }; saveSpeakers(body);
-        toast(sel.value === 'name' ? '"' + name + '" re-found by name' : '"' + name + '" pinned to this device');
+        toast(t("Speaker matching saved"));
       });
     });
 
@@ -1409,9 +1440,9 @@
       var kind = onBtn ? onBtn.dataset.kind : 'adhan';
       var sched = buildSchedule(gridForKind(body, kind));
       postJSON('/api/speakers/schedule/apply-all', { schedule: sched, kind: kind }).then(function (r) {
-        if (r.ok) { toast((kind === 'iqamah' ? 'Iqamah' : 'Adhan') + ' schedule applied to all'); setTimeout(function () { location.reload(); }, 1000); }
-        else toast('Failed to apply', true);
-      }).catch(function () { toast('Network error', true); });
+        if (r.ok) { toast(t("Schedule applied to all speakers")); setTimeout(function () { location.reload(); }, 1000); }
+        else toast(t("Failed to apply"), true);
+      }).catch(function () { toast(t("Network error"), true); });
     });
     $$('.sched-toggle').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -1419,55 +1450,55 @@
         if (!box) return;
         var nowHidden = box.classList.toggle('hidden');
         var label = btn.querySelector('.sched-toggle-label');
-        if (label) label.textContent = nowHidden ? 'Edit prayer schedule' : 'Hide schedule';
+        if (label) label.textContent = nowHidden ? t("Edit prayer schedule") : t("Hide schedule");
       });
     });
 
     /* ---------- playback log modal ---------- */
     var logSpeaker = null;
     var logModal = $('#log-modal');
-    function openLog(name) { logSpeaker = name; $('#log-title').textContent = 'Playback log — ' + name; logModal.classList.remove('hidden'); refreshLog(); }
+    function openLog(name) { logSpeaker = name; $('#log-title').textContent = t("Playback log · {name}", {name}); logModal.classList.remove('hidden'); refreshLog(); }
     function closeLog() { logModal.classList.add('hidden'); logSpeaker = null; }
     function refreshLog() {
       var body = $('#log-body'), count = $('#log-count');
       body.replaceChildren();
-      var p = document.createElement('p'); p.className = 'pane-sub'; p.textContent = 'Loading…'; body.appendChild(p);
+      var p = document.createElement('p'); p.className = 'pane-sub'; p.textContent = t("Loading…"); body.appendChild(p);
       var params = new URLSearchParams({ limit: '100' });
       if (logSpeaker) params.set('speaker', logSpeaker);
       fetch('/api/playback-log?' + params).then(function (r) { return r.json(); }).then(function (d) {
         body.replaceChildren();
         if (!d.entries || !d.entries.length) {
-          var e = document.createElement('p'); e.className = 'pane-sub'; e.textContent = 'No playback attempts recorded yet.'; body.appendChild(e);
+          var e = document.createElement('p'); e.className = 'pane-sub'; e.textContent = t("No playback attempts recorded yet."); body.appendChild(e);
           count.textContent = ''; return;
         }
         d.entries.forEach(function (entry) { body.appendChild(makeLogRow(entry)); });
-        count.textContent = d.count + (d.count === 1 ? ' entry' : ' entries');
+        count.textContent = t("Entries: {count}", {count: d.count});
       }).catch(function () {
         body.replaceChildren();
-        var e = document.createElement('p'); e.className = 'pane-sub'; e.style.color = '#d9534f'; e.textContent = 'Failed to load logs.'; body.appendChild(e);
+        var e = document.createElement('p'); e.className = 'pane-sub'; e.style.color = '#d9534f'; e.textContent = t("Failed to load logs."); body.appendChild(e);
       });
     }
     function makeLogRow(entry) {
       var row = document.createElement('div'); row.className = 'logrow';
       var dot = document.createElement('span'); dot.className = 'dot ' + (entry.ok ? 'ok' : 'fail'); row.appendChild(dot);
       var when = document.createElement('span'); when.className = 'when';
-      try { when.textContent = new Date(entry.ts).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
+      try { when.textContent = new Date(entry.ts).toLocaleString(document.documentElement.lang, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
       catch (e) { when.textContent = entry.ts || ''; }
       row.appendChild(when);
-      var ev = document.createElement('span'); ev.className = 'ev'; var eventName = entry.event === 'ezan_dua' ? 'Ezan duası' : entry.event; ev.textContent = entry.prayer ? (eventName + ' ' + entry.prayer) : eventName; row.appendChild(ev);
+      var ev = document.createElement('span'); ev.className = 'ev'; var eventName = t({ezan_dua: 'Ezan duası', adhan: 'Adhan', iqamah: 'Iqamah', friday_sela: 'Friday Sela', test: 'Test'}[entry.event] || entry.event); ev.textContent = entry.prayer ? (eventName + ' · ' + t(entry.prayer)) : eventName; row.appendChild(ev);
       var st = document.createElement('span'); st.className = 'st ' + (entry.ok ? 'ok' : 'fail');
-      st.textContent = entry.ok ? (entry.verified_completion ? 'Finished' : 'Started') : 'Failed';
+      st.textContent = entry.ok ? (entry.verified_completion ? t("Finished") : t("Started")) : t("Failed");
       row.appendChild(st);
       if (entry.error) {
         var error = document.createElement('span');
         error.className = 'reason';
         error.textContent = {
-          cast_cancelled: 'Stopped by a sender', cast_interrupted: 'Replaced by another cast',
-          cast_media_error: 'Receiver media error', cast_stopped: 'Receiver stopped',
-          cast_finished_early: 'Ended early', cast_stalled: 'Audio stopped advancing',
-          cast_disconnected: 'Lost Cast connection', cast_start_timeout: 'Playback did not start',
-          cast_completion_timeout: 'Completion not confirmed'
-        }[entry.error] || entry.error;
+          cast_cancelled: t("Stopped by a sender"), cast_interrupted: t("Replaced by another cast"),
+          cast_media_error: t("Receiver media error"), cast_stopped: t("Receiver stopped"),
+          cast_finished_early: t("Ended early"), cast_stalled: t("Audio stopped advancing"),
+          cast_disconnected: t("Lost Cast connection"), cast_start_timeout: t("Playback did not start"),
+          cast_completion_timeout: t("Completion not confirmed")
+        }[entry.error] || uiError(entry.error, 'Playback error');
         row.appendChild(error);
       }
       if (typeof entry.elapsed_ms !== 'undefined') {
@@ -1481,10 +1512,10 @@
     $('#log-close').addEventListener('click', closeLog);
     $('#log-refresh').addEventListener('click', refreshLog);
     $('#log-clear').addEventListener('click', function () {
-      if (!confirm('Delete all playback log entries for every speaker?')) return;
+      if (!confirm(t("Delete all playback log entries for every speaker?"))) return;
       fetch('/api/playback-log?older_than_days=0', { method: 'DELETE' }).then(function (r) { return r.json(); }).then(function (d) {
-        toast('Cleared ' + d.removed + ' entr' + (d.removed === 1 ? 'y' : 'ies')); refreshLog();
-      }).catch(function () { toast('Failed to clear logs', true); });
+        toast(t("Entries cleared: {count}", {count: d.removed})); refreshLog();
+      }).catch(function () { toast(t("Failed to clear logs"), true); });
     });
     logModal.addEventListener('click', function (e) { if (e.target === logModal) closeLog(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLog(); });
@@ -1492,13 +1523,13 @@
     /* ---------- WiFi status + audio validation ---------- */
     fetch('/api/wifi/status').then(function (r) { return r.json(); }).then(function (d) {
       var text = $('#wifi-pill-text'), detail = $('#wifi-detail'), chip = $('#net-chip');
-      if (d.connection && d.connection !== '--') { text.textContent = 'Connected'; detail.textContent = d.connection; if (chip) chip.querySelector('span').textContent = 'Online'; }
-      else if (d.state && d.state !== 'unknown') { text.textContent = d.state; }
-      else { text.textContent = 'Unknown'; }
-    }).catch(function () { var t = $('#wifi-pill-text'); if (t) t.textContent = 'Unavailable'; });
+      if (d.connection && d.connection !== '--') { text.textContent = t("Connected"); detail.textContent = d.connection; if (chip) chip.querySelector('span').textContent = t("Online"); }
+      else if (d.state && d.state !== 'unknown') { text.textContent = uiError(d.state, 'Unavailable'); }
+      else { text.textContent = t('Unknown'); }
+    }).catch(function () { var badge = $('#wifi-pill-text'); if (badge) badge.textContent = t("Unavailable"); });
     fetch('/api/audio/validate').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (d && d.missing && d.missing.length) {
-        $('#audio-warning-text').textContent = 'Missing: ' + d.missing.join(', ') + '. Place them in the audio/ directory for the Adhan to play.';
+        $('#audio-warning-text').textContent = t("Missing recordings: {files}", {files: d.missing.join(', ')});
         $('#audio-warning').classList.remove('hidden');
       }
     }).catch(function () {});
@@ -1510,9 +1541,8 @@
     function formatBytes(n) { return n >= 1073741824 ? (n / 1073741824).toFixed(1) + ' GB' : Math.round(n / 1048576) + ' MB'; }
     fetch('/api/status').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (!d || d.disk_free_pct == null || d.disk_free_pct >= DISK_WARN_PCT) return;
-      var free = d.disk_free_bytes != null ? formatBytes(d.disk_free_bytes) : 'very little space';
-      $('#disk-warning-text').textContent = 'Only ' + d.disk_free_pct + '% (' + free + ') free on the data volume. ' +
-        'Free up space soon — a full disk takes this unit offline even while the adhan still plays.';
+      var free = d.disk_free_bytes != null ? formatBytes(d.disk_free_bytes) : t('Very little space');
+      $('#disk-warning-text').textContent = t("Free up storage. Space available: {percent}% ({free}).", {percent: d.disk_free_pct, free});
       $('#disk-warning').classList.remove('hidden');
     }).catch(function () {});
 
@@ -1531,10 +1561,10 @@
       const badge = $('#bluetooth-connection');
       const schedule = $('#bluetooth-schedule');
       const connectionLabels = {
-        ready: 'Connected',
-        connecting: 'Audio connecting',
-        disconnected: 'Disconnected',
-        unknown: 'Connection unknown'
+        ready: t("Connected"),
+        connecting: t("Audio connecting"),
+        disconnected: t("Disconnected"),
+        unknown: t("Connection unknown")
       };
       let speaker = {};
       let devices = new Map();
@@ -1545,13 +1575,13 @@
 
       function renderBluetooth() {
         const saved = Boolean(speaker.address);
-        $('#bluetooth-selection').textContent = speaker.name || 'No speaker selected';
+        $('#bluetooth-selection').textContent = speaker.name || t("No speaker selected");
         $('#bluetooth-hint').hidden = saved && picker.hidden;
         badge.hidden = !saved;
         badge.textContent = connectionLabels[connection] || connectionLabels.unknown;
         badge.dataset.connection = connection;
         schedule.hidden = !saved;
-        schedule.textContent = speaker.enabled ? 'Scheduled playback on' : 'Scheduled playback off';
+        schedule.textContent = speaker.enabled ? t("Scheduled playback on") : t("Scheduled playback off");
         for (const button of [testButton, reconnectButton, enableButton, unpairButton, removeButton]) {
           button.hidden = !saved;
           button.disabled = busy;
@@ -1559,10 +1589,10 @@
         reconnectButton.hidden = !saved || connection === 'ready';
         testButton.disabled = busy || connection === 'disconnected';
         scanButton.disabled = busy;
-        scanButton.textContent = saved ? 'Change speaker' : 'Find a speaker';
+        scanButton.textContent = saved ? t("Change speaker") : t("Find a speaker");
         deviceSelect.disabled = busy;
         pairButton.disabled = busy || !deviceSelect.value;
-        enableButton.textContent = speaker.enabled ? 'Turn schedule off' : 'Turn schedule on';
+        enableButton.textContent = speaker.enabled ? t("Turn schedule off") : t("Turn schedule on");
         bluetoothPanel.setAttribute('aria-busy', String(busy));
       }
 
@@ -1594,12 +1624,12 @@
         revision++;
         const reconnecting = action === 'pair' && parameters.address === speaker.address;
         status.textContent = {
-          scan: 'Scanning for nearby speakers…',
-          pair: reconnecting ? 'Reconnecting…' : 'Pairing and connecting…',
-          test: 'Starting test sound…',
-          enable: 'Saving…',
-          unpair: 'Unpairing speaker…',
-          remove: 'Removing speaker…'
+          scan: t("Scanning for nearby speakers…"),
+          pair: reconnecting ? t("Reconnecting…") : t("Pairing and connecting…"),
+          test: t("Starting test sound…"),
+          enable: t("Saving…"),
+          unpair: t("Unpairing speaker…"),
+          remove: t("Removing speaker…")
         }[action];
         status.dataset.error = 'false';
         renderBluetooth();
@@ -1610,31 +1640,31 @@
             body: JSON.stringify({action, ...parameters})
           });
           const result = await response.json();
-          if (!response.ok) throw new Error(result.error || 'Try again in a moment.');
+          if (!response.ok) throw new Error(uiError(result.error, "Try again in a moment."));
           if (action === 'scan') {
             devices = new Map(result.devices.filter(device => device.address !== speaker.address)
               .map(device => [device.address, device]));
-            deviceSelect.replaceChildren(new Option('Select a speaker', ''));
+            deviceSelect.replaceChildren(new Option(t("Select a speaker"), ''));
             for (const device of devices.values()) {
               deviceSelect.add(new Option(device.name, device.address));
             }
             picker.hidden = devices.size === 0;
-            status.textContent = devices.size ? '' : 'No new devices found. Put your speaker in pairing mode and scan again.';
+            status.textContent = devices.size ? '' : t("No new devices found. Put your speaker in pairing mode and scan again.");
           } else {
             speaker = result.speaker || {};
             if (result.connection) connection = result.connection;
             if (['pair', 'unpair', 'remove'].includes(action)) picker.hidden = true;
             status.textContent = {
-              pair: 'Speaker connected.',
-              test: 'Test sound started.',
+              pair: t("Speaker connected."),
+              test: t("Test sound started."),
               enable: '',
-              unpair: 'Speaker unpaired.',
-              remove: 'Speaker removed from Bilal.'
+              unpair: t("Speaker unpaired."),
+              remove: t("Speaker removed from Bilal.")
             }[action];
           }
         } catch (error) {
           status.dataset.error = 'true';
-          status.textContent = error.message;
+          status.textContent = error instanceof TypeError ? t("Network error") : error.message;
         } finally {
           busy = false;
           renderBluetooth();
@@ -1651,12 +1681,12 @@
       testButton.addEventListener('click', () => bluetoothAction('test'));
       enableButton.addEventListener('click', () => bluetoothAction('enable', {enabled: !speaker.enabled}));
       unpairButton.addEventListener('click', () => {
-        if (confirm('Unpair this speaker from the Raspberry Pi and turn off its scheduled playback?')) {
+        if (confirm(t("Unpair this speaker from the Raspberry Pi and turn off its scheduled playback?"))) {
           bluetoothAction('unpair', {address: speaker.address});
         }
       });
       removeButton.addEventListener('click', () => {
-        if (confirm('Remove this speaker from Bilal and turn off its scheduled playback?')) {
+        if (confirm(t("Remove this speaker from Bilal and turn off its scheduled playback?"))) {
           bluetoothAction('remove');
         }
       });

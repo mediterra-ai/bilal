@@ -1,0 +1,13 @@
+{% macro language_picker(t, lang, languages) %}
+<form class="field language-picker" method="post" action="{{ url_for('change_language') }}">
+  <label for="language">{{ t("Language") }}</label>
+  <div class="language-controls">
+    <select class="inp" id="language" name="language">
+      {% for code, label in languages.items() %}
+      <option value="{{ code }}" lang="{{ code }}"{% if code == lang %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn ghost" type="submit">{{ t("Apply language") }}</button>
+  </div>
+</form>
+{% endmacro %}
