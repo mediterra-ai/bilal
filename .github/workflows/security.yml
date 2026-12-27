@@ -1,3 +1,4 @@
+# Stamped by security-baseline; edit the template, not this file.
 name: Security
 
 on:
@@ -17,20 +18,38 @@ concurrency:
 jobs:
   secrets:
     runs-on: ${{ fromJSON(vars.CI_UBUNTU_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: trufflesecurity/trufflehog@3dc82c45120c916f3c5bbc5d56f4a75bbb70cb47 # v3.101.0
-        with:
-          extra_args: --results=verified
+      - name: Scan history for live secrets
+        run: |
+          export PATH="$PATH:/opt/homebrew/bin:$RUNNER_TEMP"
+          if ! command -v trufflehog >/dev/null; then
+            [ "$RUNNER_OS" = Linux ] || { echo "::error::Install trufflehog on this runner."; exit 1; }
+            cd "$RUNNER_TEMP"
+            curl -fsSLO https://github.com/trufflesecurity/trufflehog/releases/download/v3.101.0/trufflehog_3.101.0_linux_amd64.tar.gz
+            echo "6e23e5a51c4be627243c31300c3b00f0aa8582d8de691c6be1d0a0b4e4108b67  trufflehog_3.101.0_linux_amd64.tar.gz" | sha256sum -c -
+            tar -xzf trufflehog_3.101.0_linux_amd64.tar.gz trufflehog
+            cd "$GITHUB_WORKSPACE"
+          fi
+          trufflehog git "file://$PWD" --results=verified --fail --no-update
 
   dependencies:
     runs-on: ${{ fromJSON(vars.CI_UBUNTU_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: google/osv-scanner-action/osv-scanner-action@b063649de1d90608953d3544d68935524358a428 # v2.8.1
-        with:
-          scan-args: |-
-            --recursive
-            ./
+      - name: Scan lockfiles for known vulnerabilities
+        run: |
+          export PATH="$PATH:/opt/homebrew/bin:$RUNNER_TEMP"
+          if ! command -v osv-scanner >/dev/null; then
+            [ "$RUNNER_OS" = Linux ] || { echo "::error::Install osv-scanner on this runner."; exit 1; }
+            cd "$RUNNER_TEMP"
+            curl -fsSLo osv-scanner https://github.com/google/osv-scanner/releases/download/v2.8.1/osv-scanner_linux_amd64
+            echo "57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f  osv-scanner" | sha256sum -c -
+            chmod +x osv-scanner
+            cd "$GITHUB_WORKSPACE"
+          fi
+          osv-scanner scan source --recursive .
