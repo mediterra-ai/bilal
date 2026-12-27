@@ -52,4 +52,7 @@ jobs:
             chmod +x osv-scanner
             cd "$GITHUB_WORKSPACE"
           fi
-          osv-scanner scan source --recursive .
+          rc=0; osv-scanner scan source --recursive . || rc=$?
+          # 128 means the repo has no lockfile to scan.
+          [ "$rc" -eq 128 ] && exit 0
+          exit "$rc"
