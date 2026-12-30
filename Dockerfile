@@ -1,5 +1,5 @@
 # ---- Bilal Home Adhan System – Raspberry Pi optimized image ----
-FROM python:3.11-slim-bookworm AS base
+FROM python:3.15-slim-bookworm AS base
 
 # Avoid interactive prompts during package installation
 ENV DEBIAN_FRONTEND=noninteractive
