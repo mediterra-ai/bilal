@@ -8,4 +8,4 @@ tzlocal>=5.2  # APScheduler imports this at startup; pin it explicitly so a buil
 sqlalchemy>=2.0
 zeroconf>=0.131.0
 pytz>=2024.1
-python-dotenv>=1.0.0
+python-dotenv>=1.2.5
