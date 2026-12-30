@@ -1,4 +1,4 @@
-pychromecast>=14.0.1
+pychromecast>=14.1.1
 adhanpy>=1.0.5
 requests>=2.31.0
 certifi>=2026.10.18
